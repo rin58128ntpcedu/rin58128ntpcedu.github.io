@@ -10,7 +10,494 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>課堂小工具｜班導師專用</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap"
     rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       日系無印筆記風（全齡友善、大字高對比、投影不刺眼）
+       ===================================================================== */
+    :root {
+      --bg-paper: #f7f6f2;
+      --card-bg: #ffffff;
+      --ink-dark: #2c313a;
+      --ink-muted: #616975;
+      --border-soft: #d9d6cc;
+      --border-strong: #2c313a;
+
+      --navy: #2b4c7e;
+      --navy-soft: #edf2f8;
+      --sage: #4d8a72;
+      --sage-soft: #eaf4ef;
+      --amber: #d99b26;
+      --amber-soft: #fdf5e2;
+      --brick: #cf5c51;
+      --brick-soft: #fbeee9;
+
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(rgba(44, 49, 58, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(44, 49, 58, 0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    /* ================= 1. 頂部沉穩標題列 ================= */
+    .topbar {
+      background-color: var(--navy);
+      color: #ffffff;
+      border-bottom: 3px solid var(--border-strong);
+      padding: 16px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background-color: #ffffff;
+      color: var(--navy);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      border: 2px solid var(--border-strong);
+    }
+
+    .brand-title {
+      font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      opacity: 0.88;
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .help-btn {
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      border: 2px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-strong);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .help-btn:hover {
+      background-color: var(--amber-soft);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--border-strong);
+    }
+
+    .help-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    /* ================= 2. 中央 3 顆超大按鍵主舞台 ================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .welcome-line {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .welcome-line h1 {
+      font-size: clamp(1.5rem, 3.2vw, 2.05rem);
+      font-weight: 900;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .welcome-line p {
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .big-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .tool-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background-color: var(--card-bg);
+      border: 3px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 36px 24px 30px;
+      text-decoration: none;
+      color: var(--ink-dark);
+      box-shadow: 0 7px 0 var(--border-strong);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 11px 0 var(--border-strong);
+    }
+
+    .tool-card:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 var(--border-strong);
+    }
+
+    .tool-icon-wrap {
+      width: 104px;
+      height: 104px;
+      border-radius: 28px;
+      border: 2.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.4rem;
+      margin-bottom: 22px;
+    }
+
+    .theme-navy .tool-icon-wrap  { background-color: var(--navy-soft); }
+    .theme-amber .tool-icon-wrap { background-color: var(--amber-soft); }
+    .theme-sage .tool-icon-wrap  { background-color: var(--sage-soft); }
+
+    .tool-name {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .tool-desc {
+      font-size: 1.02rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin-bottom: 24px;
+      flex: 1;
+    }
+
+    .tool-cta {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border-strong);
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+    }
+
+    .theme-navy .tool-cta  { background-color: var(--navy); }
+    .theme-amber .tool-cta { background-color: var(--amber); color: var(--ink-dark); }
+    .theme-sage .tool-cta  { background-color: var(--sage); }
+
+    /* ================= 3. 頁尾小提示 ================= */
+    .footer-note {
+      text-align: center;
+      padding: 16px 24px 28px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    /* ================= 4. 使用小抄彈窗 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(44, 49, 58, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      border: 3px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 8px 0 var(--border-strong);
+      max-width: 540px;
+      width: 100%;
+      padding: 28px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px dashed var(--border-soft);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-paper);
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .tip-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin-bottom: 24px;
+    }
+
+    .tip-list li {
+      background-color: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .ok-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--navy);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-strong);
+    }
+
+    @media (max-width: 860px) {
+      .big-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .main-stage {
+        padding: 24px 18px;
+      }
+      .tool-card {
+        padding: 26px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部標題列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🏫</div>
+        <div>
+          <div class="brand-title">課堂小工具｜班導師專用</div>
+          <div class="brand-sub">免打字・點一下就能用</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="clock-pill" id="liveClock">載入時間中…</div>
+        <button type="button" class="help-btn" id="openHelpBtn">❓ 使用小抄</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 中央 3 顆超大按鈕 -->
+  <main class="main-stage">
+    <div class="welcome-line">
+      <h1>老師好！今天上課要用哪一個？</h1>
+      <p>直接點選下方大按鈕即可開啟，用完關閉分頁就會回到這裡</p>
+    </div>
+
+    <div class="big-grid">
+      <!-- 按鈕 1：扭蛋球抽籤 -->
+      <a class="tool-card theme-navy" href="../tools/lottery/index.html" target="_blank" rel="noopener noreferrer">
+        <div class="tool-icon-wrap" aria-hidden="true">🎱</div>
+        <h2 class="tool-name">扭蛋球抽籤</h2>
+        <p class="tool-desc">
+          點球隨機抽座號！<br />
+          不會重複抽到，請假也能先排除
+        </p>
+        <div class="tool-cta">打開抽籤機 →</div>
+      </a>
+
+      <!-- 按鈕 2：秩序星與加分板 -->
+      <a class="tool-card theme-amber" href="../tools/points/index.html" target="_blank" rel="noopener noreferrer">
+        <div class="tool-icon-wrap" aria-hidden="true">⭐</div>
+        <h2 class="tool-name">秩序星與加分板</h2>
+        <p class="tool-desc">
+          五顆星管秩序、一鍵隨機分組、<br />
+          點座號加扣分，免打學生姓名
+        </p>
+        <div class="tool-cta">打開加分板 →</div>
+      </a>
+
+      <!-- 按鈕 3：救喉嚨大字報 -->
+      <a class="tool-card theme-sage" href="../tools/notes/index.html" target="_blank" rel="noopener noreferrer">
+        <div class="tool-icon-wrap" aria-hidden="true">📢</div>
+        <h2 class="tool-name">救喉嚨大字報</h2>
+        <p class="tool-desc">
+          不用一直吼！點底部常用按鈕，<br />
+          立刻放大提醒全班安靜或拿課本
+        </p>
+        <div class="tool-cta">打開大字報 →</div>
+      </a>
+    </div>
+  </main>
+
+  <footer class="footer-note">
+    💡 貼心提醒：把這個網頁加到瀏覽器書籤（或拖到電腦桌面），以後每天點兩下就能開！
+  </footer>
+
+  <!-- 使用小抄彈窗 -->
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="helpTitle">❓ 30 秒使用小抄</h2>
+        <button type="button" class="close-btn" id="closeHelpBtn" aria-label="關閉">✕</button>
+      </div>
+      <ul class="tip-list">
+        <li>📌 <strong>全部會開在新分頁</strong>：按錯或用完只要關掉上方分頁，原本這頁都還在，不用怕弄壞！</li>
+        <li>🎱 <strong>扭蛋球抽籤</strong>：點「設定」可改全班人數與請假座號，點「抽籤」或直接點球就能抽人。</li>
+        <li>📢 <strong>救喉嚨大字報</strong>：不想打字時，直接點畫面最底下的「請安靜、看前面、翻開課本」按鈕就好。</li>
+      </ul>
+      <button type="button" class="ok-btn" id="okHelpBtn">我知道了！</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // 1. 教室親切日期時鐘
+      const clockEl = document.getElementById('liveClock');
+      const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+
+      function updateClock() {
+        const now = new Date();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const w = weekNames[now.getDay()];
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        clockEl.textContent = `${m}月${d}日（${w}） ${hh}:${mm}`;
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      // 2. 使用小抄彈窗開關
+      const modal = document.getElementById('helpModal');
+      const openBtn = document.getElementById('openHelpBtn');
+      const closeBtn = document.getElementById('closeHelpBtn');
+      const okBtn = document.getElementById('okHelpBtn');
+
+      function closeModal() {
+        modal.classList.add('hidden');
+      }
+
+      openBtn.addEventListener('click', () => modal.classList.remove('hidden'));
+      closeBtn.addEventListener('click', closeModal);
+      okBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+    })();
+  </script>
+</body>
+</html>
   />
 
   <style>
