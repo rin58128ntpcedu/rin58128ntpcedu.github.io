@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>課堂小工具｜科任老師專用</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       日系無印筆記風（全齡友善、2×2 清晰分區、零電腦術語）
+       ===================================================================== */
+    :root {
+      --bg-paper: #f7f6f2;
+      --card-bg: #ffffff;
+      --ink-dark: #2c313a;
+      --ink-muted: #616975;
+      --border-soft: #d9d6cc;
+      --border-strong: #2c313a;
+
+      --navy: #2b4c7e;
+      --navy-soft: #edf2f8;
+      --sage: #4d8a72;
+      --sage-soft: #eaf4ef;
+      --amber: #d99b26;
+      --amber-soft: #fdf5e2;
+      --slate-soft: #f1f0eb;
+      --brick: #cf5c51;
+      --brick-soft: #fbeee9;
+
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(rgba(44, 49, 58, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(44, 49, 58, 0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    /* ================= 1. 頂部導覽列 ================= */
+    .topbar {
+      background-color: var(--navy);
+      color: #ffffff;
+      border-bottom: 3px solid var(--border-strong);
+      padding: 16px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background-color: #ffffff;
+      color: var(--navy);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      border: 2px solid var(--border-strong);
+    }
+
+    .brand-title {
+      font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      opacity: 0.88;
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      border: 2px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-strong);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background-color: var(--amber-soft);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--border-strong);
+    }
+
+    .pill-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background-color: var(--brick);
+      vertical-align: middle;
+    }
+
+    .status-dot.is-ready {
+      background-color: var(--sage);
+    }
+
+    /* ================= 2. 2×2 四大功能卡主舞台 ================= */
+    .main-stage {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 34px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .welcome-line {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .welcome-line h1 {
+      font-size: clamp(1.45rem, 3vw, 1.95rem);
+      font-weight: 900;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .welcome-line p {
+      font-size: 1rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--card-bg);
+      border: 3px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 28px 26px 24px;
+      text-decoration: none;
+      color: var(--ink-dark);
+      box-shadow: 0 6px 0 var(--border-strong);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 0 var(--border-strong);
+    }
+
+    .feature-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 var(--border-strong);
+    }
+
+    .feature-card.is-dashed {
+      border-style: dashed;
+      background-color: #fbfaf7;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      border: 2.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      flex-shrink: 0;
+    }
+
+    .theme-navy .card-icon  { background-color: var(--navy-soft); }
+    .theme-sage .card-icon  { background-color: var(--sage-soft); }
+    .theme-amber .card-icon { background-color: var(--amber-soft); }
+    .theme-slate .card-icon { background-color: var(--slate-soft); }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      margin-bottom: 6px;
+    }
+
+    .theme-navy .card-badge  { background-color: var(--navy-soft); color: var(--navy); }
+    .theme-sage .card-badge  { background-color: var(--sage-soft); color: #2b634e; }
+    .theme-amber .card-badge { background-color: var(--amber-soft); color: #8c5e08; }
+    .theme-slate .card-badge { background-color: var(--slate-soft); color: var(--ink-muted); }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.96rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .card-cta {
+      width: 100%;
+      text-align: center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border-strong);
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    .theme-navy .card-cta  { background-color: var(--navy); color: #ffffff; }
+    .theme-sage .card-cta  { background-color: var(--sage); color: #ffffff; }
+    .theme-amber .card-cta { background-color: var(--amber); color: var(--ink-dark); }
+    .theme-slate .card-cta { background-color: #ffffff; color: var(--ink-dark); }
+
+    /* ================= 3. 彈窗共用樣式 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(44, 49, 58, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      border: 3px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 8px 0 var(--border-strong);
+      max-width: 560px;
+      width: 100%;
+      padding: 26px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px dashed var(--border-soft);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-paper);
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      background-color: var(--bg-paper);
+      color: var(--ink-dark);
+    }
+
+    .text-input:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .result-box {
+      background-color: var(--sage-soft);
+      border: 2px dashed var(--sage);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 16px;
+      margin-bottom: 16px;
+      word-break: break-all;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #214e3d;
+    }
+
+    .result-box.hidden {
+      display: none;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-strong);
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    .btn-primary { background-color: var(--navy); color: #ffffff; }
+    .btn-sage    { background-color: var(--sage); color: #ffffff; }
+    .btn-soft    { background-color: var(--bg-paper); color: var(--ink-dark); }
+
+    .tip-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .tip-list li {
+      background-color: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    /* ================= 4. 輕量提示吐司 ================= */
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--ink-dark);
+      color: #ffffff;
+      border: 2px solid var(--amber);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      padding: 14px 24px 26px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2x2 {
+        grid-template-columns: 1fr;
+      }
+      .main-stage {
+        padding: 24px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">📚</div>
+        <div>
+          <div class="brand-title">課堂小工具｜科任老師專用</div>
+          <div class="brand-sub">投影練題・學生線上練習・抽籤一次搞定</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn" id="openApiModalBtn">
+          <span class="status-dot" id="apiStatusDot"></span>
+          <span id="apiStatusLabel">⚙️ 設定我的題庫</span>
+        </button>
+        <button type="button" class="pill-btn" id="openHelpBtn">❓ 使用小抄</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2×2 四大功能卡 -->
+  <main class="main-stage">
+    <div class="welcome-line">
+      <h1>老師好！請選擇要使用的功能</h1>
+      <p>每位老師各自連接自己的題庫試算表，學生成績互不干擾</p>
+    </div>
+
+    <div class="grid-2x2">
+      <!-- 左上：大螢幕題目練習 -->
+      <button type="button" class="feature-card theme-navy" id="btnOpenSlides">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">📽️</div>
+          <div>
+            <span class="card-badge">教室投影用</span>
+            <h2 class="card-title">大螢幕題目練習</h2>
+            <p class="card-desc">把題庫選擇題放大投影帶全班搶答，點一下就能公布正確答案與解析。</p>
+          </div>
+        </div>
+        <div class="card-cta">打開大螢幕練題 →</div>
+      </button>
+
+      <!-- 右上：產生學生練習連結 -->
+      <button type="button" class="feature-card theme-sage" id="btnOpenLinkGen">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">📝</div>
+          <div>
+            <span class="card-badge">派給學生用</span>
+            <h2 class="card-title">產生學生練習連結</h2>
+            <p class="card-desc">輸入單元或測驗代碼，一鍵複製專屬網址，直接貼去 Classroom 或 Padlet 讓學生練習。</p>
+          </div>
+        </div>
+        <div class="card-cta">產生練習連結 →</div>
+      </button>
+
+      <!-- 左下：扭蛋球抽籤 -->
+      <a class="feature-card theme-amber" href="tools/lottery/index.html" target="_blank" rel="noopener noreferrer">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">🎱</div>
+          <div>
+            <span class="card-badge">課堂互動</span>
+            <h2 class="card-title">扭蛋球抽籤</h2>
+            <p class="card-desc">帶全班看題目時，隨時抽座號上台回答！支援多班級切換與請假排除。</p>
+          </div>
+        </div>
+        <div class="card-cta">打開抽籤機 →</div>
+      </a>
+
+      <!-- 右下：取得空白題庫範本 -->
+      <button type="button" class="feature-card theme-slate is-dashed" id="btnOpenTemplate">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">📄</div>
+          <div>
+            <span class="card-badge">第一次使用</span>
+            <h2 class="card-title">取得空白題庫範本</h2>
+            <p class="card-desc">點開後選左上角「檔案 → 建立副本」存到自己雲端，就能開始放自己的題目囉！</p>
+          </div>
+        </div>
+        <div class="card-cta">前往複製空白題庫 →</div>
+      </button>
+    </div>
+  </main>
+
+  <footer class="footer-note">
+    💡 第一次使用時，點右上角「⚙️ 設定我的題庫」貼一次網址，這台電腦就會自動記住喔！
+  </footer>
+
+  <!-- ================= 彈窗 1：設定我的題庫網址 ================= -->
+  <div class="modal-backdrop hidden" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="apiModalTitle">⚙️ 設定我的題庫連線</h2>
+        <button type="button" class="close-btn" data-close="apiModal" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="teacherApiInput">貼上你的「題庫專屬網址」</label>
+        <p class="field-hint">只需貼一次（結尾是 /exec 的那串網址），系統會幫你記在這台電腦裡。</p>
+        <input
+          type="url"
+          id="teacherApiInput"
+          class="text-input"
+          placeholder="https://script.google.com/macros/s/....../exec"
+        />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="action-btn btn-soft" id="clearApiBtn">清除設定</button>
+        <button type="button" class="action-btn btn-primary" id="saveApiBtn">💾 記在這台電腦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 2：學生練習連結產生器 ================= -->
+  <div class="modal-backdrop hidden" id="linkGenModal" role="dialog" aria-modal="true" aria-labelledby="linkGenTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="linkGenTitle">📝 產生學生練習連結</h2>
+        <button type="button" class="close-btn" data-close="linkGenModal" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="genApiInput">步驟 1：確認你的題庫連線網址</label>
+        <p class="field-hint" id="genApiStatusHint">若右上角已設定過，這裡會自動帶入。</p>
+        <input
+          type="url"
+          id="genApiInput"
+          class="text-input"
+          placeholder="https://script.google.com/macros/s/....../exec"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="genUnitInput">步驟 2：輸入「測驗代碼」或「單元代碼」</label>
+        <p class="field-hint">例如：3003、6401，或你在「測驗設定」分頁裡自訂的代碼（留空則由學生自己輸入）。</p>
+        <input
+          type="text"
+          id="genUnitInput"
+          class="text-input"
+          placeholder="例如：3003"
+        />
+      </div>
+
+      <div class="result-box hidden" id="generatedUrlBox"></div>
+
+      <div class="btn-row">
+        <button type="button" class="action-btn btn-sage" id="copyStudentUrlBtn">📋 產生並複製學生網址</button>
+        <button type="button" class="action-btn btn-soft" id="previewStudentUrlBtn">👀 先開起來試看</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 3：使用小抄 ================= -->
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="helpTitle">❓ 科任老師 3 步驟上手小抄</h2>
+        <button type="button" class="close-btn" data-close="helpModal" aria-label="關閉">✕</button>
+      </div>
+      <ul class="tip-list">
+        <li>📄 <strong>第 1 步（只需做一次）</strong>：點右下角「取得空白題庫範本」，建立副本存進自己雲端，並依教學小抄取得你的題庫連線網址。</li>
+        <li>⚙️ <strong>第 2 步（只需做一次）</strong>：點右上角「設定我的題庫」，把網址貼進去按儲存，這台電腦以後就不用重貼。</li>
+        <li>🚀 <strong>第 3 步（平常上課用）</strong>：帶全班練題點「大螢幕題目練習」；要派給學生平板或回家寫，點「產生學生練習連結」複製貼上即可！</li>
+      </ul>
+      <button type="button" class="action-btn btn-primary" data-close="helpModal" style="width: 100%;">我知道了！</button>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       ★ 管理員設定區：把公務帳「00_同事分享範本區」的題庫範本連結貼在這裡 ★
+       ===================================================================== */
+    const TEMPLATE_SHEET_URL = ""; // 例如："https://docs.google.com/spreadsheets/d/你的範本ID/edit"
+
+    const STORAGE_KEY = "school_subject_teacher_api_v1";
+
+    (function () {
+      const apiDot = document.getElementById("apiStatusDot");
+      const apiLabel = document.getElementById("apiStatusLabel");
+      const teacherApiInput = document.getElementById("teacherApiInput");
+      const genApiInput = document.getElementById("genApiInput");
+      const genUnitInput = document.getElementById("genUnitInput");
+      const generatedUrlBox = document.getElementById("generatedUrlBox");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function getSavedApi() {
+        try {
+          return (localStorage.getItem(STORAGE_KEY) || "").trim();
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function saveApi(url) {
+        try {
+          if (url) localStorage.setItem(STORAGE_KEY, url);
+          else localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        refreshApiStatus();
+      }
+
+      function refreshApiStatus() {
+        const saved = getSavedApi();
+        if (saved) {
+          apiDot.classList.add("is-ready");
+          apiLabel.textContent = "⚙️ 已連接我的題庫";
+        } else {
+          apiDot.classList.remove("is-ready");
+          apiLabel.textContent = "⚙️ 設定我的題庫";
+        }
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.remove("hidden");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+
+      // 關閉彈窗事件（點叉叉或點背景）
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+        bg.addEventListener("click", (e) => {
+          if (e.target === bg) bg.classList.add("hidden");
+        });
+      });
+
+      // 1. 頂部按鈕：設定題庫 / 使用小抄
+      document.getElementById("openApiModalBtn").addEventListener("click", () => {
+        teacherApiInput.value = getSavedApi();
+        openModal("apiModal");
+      });
+
+      document.getElementById("openHelpBtn").addEventListener("click", () => openModal("helpModal"));
+
+      document.getElementById("saveApiBtn").addEventListener("click", () => {
+        const val = teacherApiInput.value.trim();
+        if (val && !val.startsWith("http")) {
+          showToast("請貼上完整的 https:// 網址喔！");
+          return;
+        }
+        saveApi(val);
+        closeModal("apiModal");
+        showToast(val ? "✅ 已記在這台電腦裡囉！" : "已清除題庫連線設定");
+      });
+
+      document.getElementById("clearApiBtn").addEventListener("click", () => {
+        teacherApiInput.value = "";
+        saveApi("");
+        showToast("已清除本機記錄的題庫網址");
+      });
+
+      // 2. 左上卡：大螢幕題目練習（自動帶入已記住的題庫網址）
+      document.getElementById("btnOpenSlides").addEventListener("click", () => {
+        const api = getSavedApi();
+        const target = new URL("tools/quiz_slides/index.html", window.location.href);
+        if (api) target.searchParams.set("api", api);
+        window.open(target.toString(), "_blank", "noopener,noreferrer");
+      });
+
+      // 3. 右上卡：產生學生練習連結
+      function buildStudentUrl() {
+        const api = genApiInput.value.trim();
+        const unit = genUnitInput.value.trim();
+        if (!api || !api.startsWith("http")) {
+          showToast("請先在步驟 1 貼上你的題庫連線網址喔！");
+          return null;
+        }
+        // 順手幫老師存進本機
+        if (api !== getSavedApi()) saveApi(api);
+
+        const url = new URL("tools/quiz_student/index.html", window.location.href);
+        url.searchParams.set("api", api);
+        if (unit) url.searchParams.set("unit", unit);
+        return url.toString();
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById("btnOpenLinkGen").addEventListener("click", () => {
+        genApiInput.value = getSavedApi();
+        generatedUrlBox.classList.add("hidden");
+        openModal("linkGenModal");
+      });
+
+      document.getElementById("copyStudentUrlBtn").addEventListener("click", () => {
+        const fullUrl = buildStudentUrl();
+        if (!fullUrl) return;
+        generatedUrlBox.textContent = fullUrl;
+        generatedUrlBox.classList.remove("hidden");
+        copyText(fullUrl).then(() => {
+          showToast("✅ 學生練習網址已複製！可直接貼去 Classroom 或 Padlet");
+        });
+      });
+
+      document.getElementById("previewStudentUrlBtn").addEventListener("click", () => {
+        const fullUrl = buildStudentUrl();
+        if (!fullUrl) return;
+        generatedUrlBox.textContent = fullUrl;
+        generatedUrlBox.classList.remove("hidden");
+        window.open(fullUrl, "_blank", "noopener,noreferrer");
+      });
+
+      // 4. 右下卡：取得空白題庫範本
+      document.getElementById("btnOpenTemplate").addEventListener("click", () => {
+        if (TEMPLATE_SHEET_URL && TEMPLATE_SHEET_URL.startsWith("http")) {
+          window.open(TEMPLATE_SHEET_URL, "_blank", "noopener,noreferrer");
+        } else {
+          showToast("管理員尚未填入範本網址（請於 subject.html 貼上 TEMPLATE_SHEET_URL）");
+        }
+      });
+
+      refreshApiStatus();
+    })();
+  </script>
+</body>
+</html>
