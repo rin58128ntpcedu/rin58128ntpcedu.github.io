@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>扭蛋球抽籤機｜課堂小工具</title>
+
+  <!-- Google Fonts：Fredoka（圓潤數字）＋ Noto Sans TC（高辨識中文） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       日系無印筆記風（公務共用版・全齡友善・圖示與中文並存）
+       ===================================================================== */
+    :root {
+      --bg-paper: #f7f6f2;
+      --card-bg: #ffffff;
+      --soft-bg: #f1efe9;
+      --ink-dark: #2c313a;
+      --ink-muted: #616975;
+      --border-soft: #d9d6cc;
+      --border-strong: #2c313a;
+
+      --navy: #2b4c7e;
+      --navy-soft: #edf2f8;
+      --sage: #4d8a72;
+      --sage-soft: #e6f4ee;
+      --amber: #e8b44c;
+      --amber-soft: #fdf5e2;
+      --brick: #cf5c51;
+      --brick-soft: #fbeee9;
+
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-display: "Fredoka", "Noto Sans TC", sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input,
+    select {
+      user-select: auto;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(rgba(44, 49, 58, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(44, 49, 58, 0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* ================= 1. 頂部沉穩控制列 ================= */
+    .topbar {
+      flex-shrink: 0;
+      background-color: var(--navy);
+      color: #ffffff;
+      border-bottom: 3px solid var(--border-strong);
+      padding: 10px 18px;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .class-select {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-strong);
+    }
+
+    .class-select:focus {
+      outline: none;
+      background-color: var(--amber-soft);
+    }
+
+    .status-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .excluded-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: var(--brick-soft);
+      border: 2px solid var(--brick);
+      color: #8f2d24;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .excluded-pill:hover {
+      background-color: #f8dcd6;
+    }
+
+    /* ================= 2. 通用日系無印立體按鈕 ================= */
+    .ui-btn {
+      border: 2.5px solid var(--border-strong);
+      border-radius: 999px;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 var(--border-strong);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .ui-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--border-strong);
+    }
+
+    .ui-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    .ui-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn-navy  { background-color: var(--navy); color: #ffffff; }
+    .btn-sage  { background-color: var(--sage); color: #ffffff; }
+    .btn-amber { background-color: var(--amber); color: var(--ink-dark); }
+    .btn-brick { background-color: var(--brick); color: #ffffff; }
+    .btn-soft  { background-color: var(--bg-paper); color: var(--ink-dark); }
+
+    /* ================= 3. 滿版 2D 物理扭蛋畫布 ================= */
+    .arena-stage {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+    }
+
+    #arenaCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      pointer-events: none;
+      padding: 20px;
+    }
+
+    .paper-card {
+      background-color: var(--card-bg);
+      border: 3px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 7px 0 var(--border-strong);
+      pointer-events: auto;
+    }
+
+    .empty-card {
+      padding: 32px 38px;
+      text-align: center;
+    }
+
+    .empty-card h2 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin: 10px 0 18px;
+    }
+
+    /* ================= 4. 開獎特寫覆蓋層 ================= */
+    .reveal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background-color: rgba(247, 246, 242, 0.94);
+      backdrop-filter: blur(3px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .reveal-ball-wrap {
+      width: 156px;
+      height: 156px;
+      margin-bottom: 16px;
+    }
+
+    @keyframes popReveal {
+      0% { transform: scale(0.45) rotate(-18deg); opacity: 0; }
+      62% { transform: scale(1.08) rotate(5deg); opacity: 1; }
+      84% { transform: scale(0.97) rotate(-2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .pop-reveal {
+      animation: popReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .reveal-num {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 8vw, 4.4rem);
+      font-weight: 700;
+      color: var(--ink-dark);
+      letter-spacing: 0.04em;
+      margin-bottom: 24px;
+    }
+
+    .reveal-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .reveal-actions .ui-btn {
+      padding: 13px 28px;
+      font-size: 1.12rem;
+      min-width: 148px;
+    }
+
+    /* ================= 5. 底部操作列與已抽出清單 ================= */
+    .bottombar {
+      flex-shrink: 0;
+      background-color: rgba(255, 255, 255, 0.95);
+      border-top: 2.5px solid var(--border-strong);
+      padding: 10px 18px 14px;
+      z-index: 20;
+    }
+
+    .bottombar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed var(--border-soft);
+    }
+
+    .history-label {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .history-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: var(--navy-soft);
+      border: 1.5px solid var(--navy);
+      color: var(--navy);
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .draw-main-btn {
+      padding: 11px 26px;
+      font-size: 1.1rem;
+    }
+
+    /* ================= 6. 設定與重置彈窗 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(44, 49, 58, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      border: 3px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 8px 0 var(--border-strong);
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px dashed var(--border-soft);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.28rem;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-paper);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 12px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      background-color: var(--bg-paper);
+      color: var(--ink-dark);
+    }
+
+    .text-input:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .text-input.is-absent {
+      border-color: var(--brick);
+      background-color: #fffaf9;
+    }
+
+    .modal-footer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* 輕量提示吐司 */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background-color: var(--ink-dark);
+      color: #ffffff;
+      border: 2px solid var(--amber);
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 8px 12px;
+      }
+      .bottombar {
+        padding: 8px 12px 12px;
+      }
+      .ui-btn {
+        padding: 7px 12px;
+        font-size: 0.88rem;
+      }
+      .draw-main-btn {
+        padding: 9px 18px;
+        font-size: 0.98rem;
+      }
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. 頂部控制列 ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-group">
+        <select id="classSelect" class="class-select" aria-label="切換班級"></select>
+        <div id="poolBadge" class="status-pill">剩餘 0 / 0 顆</div>
+        <button id="excludedBadge" type="button" class="excluded-pill hidden">排除：--</button>
+      </div>
+
+      <div class="top-group">
+        <button id="soundToggleBtn" type="button" class="ui-btn btn-soft">
+          🔇 音效：關
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 2. 滿版 2D 物理扭蛋畫布 ================= -->
+  <main class="arena-stage">
+    <canvas id="arenaCanvas"></canvas>
+
+    <!-- 球抽光時的空狀態 -->
+    <div id="emptyArenaOverlay" class="empty-overlay hidden">
+      <div class="paper-card empty-card">
+        <div style="font-size: 3rem;">🎉</div>
+        <h2>全部座號都抽完囉！</h2>
+        <button id="emptyResetBtn" type="button" class="ui-btn btn-amber" style="padding: 12px 24px; font-size: 1.05rem;">
+          🔄 重新裝滿球球
+        </button>
+      </div>
+    </div>
+
+    <!-- 開獎特寫覆蓋層 -->
+    <div id="revealOverlay" class="reveal-overlay hidden">
+      <div id="revealBallGraphic" class="reveal-ball-wrap pop-reveal">
+        <svg viewBox="0 0 120 120" style="width:100%; height:100%; filter: drop-shadow(0 8px 0 rgba(44,49,58,0.12));">
+          <defs>
+            <clipPath id="revealBallClip">
+              <circle cx="60" cy="60" r="52" />
+            </clipPath>
+          </defs>
+          <circle cx="60" cy="60" r="52" fill="#ffffff" />
+          <rect id="revealBallHalf" x="0" y="60" width="120" height="60" fill="#cf5c51" clip-path="url(#revealBallClip)" />
+          <line x1="8" y1="60" x2="112" y2="60" stroke="#2c313a" stroke-width="3.5" />
+          <path d="M 28 38 A 34 34 0 0 1 54 22" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.88" />
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#2c313a" stroke-width="5" />
+        </svg>
+      </div>
+
+      <div id="revealNumberText" class="reveal-num">18 號</div>
+
+      <div class="reveal-actions">
+        <button id="btnPutBack" type="button" class="ui-btn btn-soft">↩️ 放回球池</button>
+        <button id="btnTakeOut" type="button" class="ui-btn btn-brick">✅ 抽出（不再重複）</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= 3. 底部功能列（全中文大按鈕） ================= -->
+  <footer class="bottombar">
+    <div class="bottombar-inner">
+      <div id="historyBar" class="history-bar hidden">
+        <span class="history-label">已抽出：</span>
+        <div id="historyList" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="controls-row">
+        <button id="btnOpenReset" type="button" class="ui-btn btn-soft">
+          🔄 重置球池
+        </button>
+
+        <div class="controls-right">
+          <button id="btnOpenSettings" type="button" class="ui-btn btn-amber">
+            ⚙️ 班級設定
+          </button>
+          <button id="btnShake" type="button" class="ui-btn btn-navy">
+            👋 搖動球球
+          </button>
+          <button id="btnRandomDraw" type="button" class="ui-btn btn-brick draw-main-btn">
+            🎱 隨機抽籤
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= 彈窗 1：班級與請假設定（可直接在畫面改班名！） ================= -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">⚙️ 班級與座號設定</h2>
+        <button type="button" class="close-btn" data-close="settingsModal" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="inputClassName">班級顯示名稱</label>
+          <input id="inputClassName" type="text" class="text-input" placeholder="例如：301 班" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="inputMaxSeat">最大座號</label>
+          <input id="inputMaxSeat" type="number" min="2" max="60" class="text-input" style="text-align:center;" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="inputMissingSeats">🚫 固定空號 / 轉出座號（永久記住）</label>
+        <input id="inputMissingSeats" type="text" class="text-input" placeholder="例如：7, 19（用逗號或空白隔開）" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="inputAbsentSeats" style="color:#8f2d24;">🤒 今日請假座號（暫時排除）</label>
+        <input id="inputAbsentSeats" type="text" class="text-input is-absent" placeholder="例如：3, 15" />
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnClearAbsent" type="button" class="link-btn">清空今日請假</button>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="ui-btn btn-soft" data-close="settingsModal">取消</button>
+          <button id="btnSaveSettings" type="button" class="ui-btn btn-sage">💾 套用並掉球</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 2：重置確認 ================= -->
+  <div id="resetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 360px; text-align: center;">
+      <h2 style="font-size: 1.35rem; font-weight: 900; margin-bottom: 10px;">要重新裝滿球球嗎？</h2>
+      <p style="font-size: 0.96rem; font-weight: 700; color: #616975; margin-bottom: 22px;">
+        剛才已抽出的座號會全部放回球池，重新開始抽籤喔！
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <button type="button" class="ui-btn btn-soft" data-close="resetModal">取消</button>
+        <button id="btnConfirmReset" type="button" class="ui-btn btn-brick">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       公務共用版｜2D 物理扭蛋球抽籤機（純本機儲存，免接後端、免改程式碼）
+       ===================================================================== */
+    const STORAGE_KEY = "school_public_capsule_lottery_v1";
+
+    // 7 組溫和清爽的高辨識球殼色票（呼應無印筆記風）
+    const BALL_COLORS = [
+      "#cf5c51", // 磚紅
+      "#e08a47", // 暖橘
+      "#e8b44c", // 琥珀黃
+      "#4d8a72", // 鼠尾草綠
+      "#4a82b5", // 學院藍
+      "#c97293", // 梅子粉
+      "#8b77b8"  // 薰衣草紫
+    ];
+
+    // 預設提供 5 組通用班級槽位，老師可直接在畫面點「⚙️ 班級設定」改名字與人數
+    const DEFAULT_CLASSES = {
+      class1: { name: "我的班級", maxSeat: 28, missingSeats: [], absentSeats: [] },
+      class2: { name: "班級 2", maxSeat: 26, missingSeats: [], absentSeats: [] },
+      class3: { name: "班級 3", maxSeat: 26, missingSeats: [], absentSeats: [] },
+      class4: { name: "班級 4", maxSeat: 26, missingSeats: [], absentSeats: [] },
+      group6: { name: "小組 1～6 號", maxSeat: 6, missingSeats: [], absentSeats: [] }
+    };
+
+    let appConfig = {
+      currentClassId: "class1",
+      classes: JSON.parse(JSON.stringify(DEFAULT_CLASSES))
+    };
+
+    const state = {
+      balls: [],
+      drawnNumbers: [],
+      selectedBall: null,
+      hoveredBall: null,
+      soundEnabled: false,
+      canvasWidth: 800,
+      canvasHeight: 500,
+      dpr: 1
+    };
+
+    let canvas = null;
+    let ctx = null;
+    let audioCtx = null;
+    let lastBounceSoundAt = 0;
+    let toastTimer = null;
+
+    /* ================= 1. Web Audio 可愛塑膠球音效（預設靜音） ================= */
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playPopSound(freq = 360, duration = 0.06, volume = 0.14) {
+      if (!state.soundEnabled) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + duration);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    function playBounceClick(speed) {
+      if (!state.soundEnabled) return;
+      const nowMs = performance.now();
+      if (nowMs - lastBounceSoundAt < 45 || speed < 2.2) return;
+      lastBounceSoundAt = nowMs;
+      const pitch = 240 + Math.min(260, speed * 22) + Math.random() * 60;
+      playPopSound(pitch, 0.035, Math.min(0.11, speed * 0.01));
+    }
+
+    function playRevealChime() {
+      if (!state.soundEnabled) return;
+      playPopSound(440, 0.09, 0.16);
+      setTimeout(() => playPopSound(660, 0.14, 0.16), 80);
+    }
+
+    /* ================= 2. 本機設定存取 ================= */
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.classes) {
+          appConfig.classes = {
+            ...JSON.parse(JSON.stringify(DEFAULT_CLASSES)),
+            ...parsed.classes
+          };
+          if (parsed.currentClassId && appConfig.classes[parsed.currentClassId]) {
+            appConfig.currentClassId = parsed.currentClassId;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+      } catch (e) {}
+    }
+
+    function getCurrentClass() {
+      return appConfig.classes[appConfig.currentClassId] || Object.values(appConfig.classes)[0];
+    }
+
+    function parseSeatList(str, maxSeat) {
+      if (!str) return [];
+      const unique = new Set(
+        str
+          .split(/[,，、\s]+/)
+          .map((n) => parseInt(n, 10))
+          .filter((n) => !Number.isNaN(n) && n >= 1 && n <= maxSeat)
+      );
+      return [...unique].sort((a, b) => a - b);
+    }
+
+    function getActiveNumbers() {
+      const cls = getCurrentClass();
+      const excludeSet = new Set([...(cls.missingSeats || []), ...(cls.absentSeats || [])]);
+      const nums = [];
+      for (let i = 1; i <= cls.maxSeat; i++) {
+        if (!excludeSet.has(i)) nums.push(i);
+      }
+      return nums;
+    }
+
+    /* ================= 3. 2D 物理碰撞與繪製引擎 ================= */
+    function resizeCanvas() {
+      if (!canvas || !ctx) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      state.canvasWidth = Math.max(200, rect.width);
+      state.canvasHeight = Math.max(200, rect.height);
+      canvas.width = Math.floor(state.canvasWidth * state.dpr);
+      canvas.height = Math.floor(state.canvasHeight * state.dpr);
+      ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+      const floorY = getFloorY();
+      state.balls.forEach((b) => {
+        b.x = Math.max(b.r + 12, Math.min(state.canvasWidth - b.r - 12, b.x));
+        b.y = Math.max(b.r + 12, Math.min(floorY - b.r, b.y));
+      });
+    }
+
+    function getFloorY() {
+      return Math.max(160, state.canvasHeight - 20);
+    }
+
+    function computeBallRadius(count) {
+      const usableW = Math.max(280, state.canvasWidth - 36);
+      const usableH = Math.max(180, getFloorY() - 24);
+      const ideal = Math.sqrt((usableW * usableH * 0.28) / (Math.max(count, 1) * Math.PI));
+      return Math.max(23, Math.min(54, ideal));
+    }
+
+    // 依「班級＋座號」雜湊出固定球色（同班同號永遠同一色）
+    function getFixedBallColor(classId, num) {
+      const key = `${classId}::${num}`;
+      let hash = 2166136261;
+      for (let i = 0; i < key.length; i++) {
+        hash ^= key.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return BALL_COLORS[Math.abs(hash) % BALL_COLORS.length];
+    }
+
+    function spawnBalls() {
+      const numbers = getActiveNumbers();
+      state.drawnNumbers = [];
+      state.selectedBall = null;
+      state.hoveredBall = null;
+      document.getElementById("revealOverlay").classList.add("hidden");
+
+      const shuffled = [...numbers];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      const r = computeBallRadius(shuffled.length);
+      const marginX = r + 24;
+      const spanX = Math.max(60, state.canvasWidth - marginX * 2);
+
+      state.balls = shuffled.map((num, idx) => ({
+        id: `ball-${num}`,
+        number: num,
+        x: marginX + Math.random() * spanX,
+        y: 20 - (idx % 6) * (r * 1.4) - Math.random() * 35,
+        vx: (Math.random() - 0.5) * 6,
+        vy: Math.random() * 2,
+        r: r,
+        angle: Math.random() * Math.PI * 2,
+        vAngle: (Math.random() - 0.5) * 0.14,
+        color: getFixedBallColor(appConfig.currentClassId, num)
+      }));
+
+      updateStatusUI();
+    }
+
+    function shakeAllBalls() {
+      if (state.balls.length === 0) return;
+      state.balls.forEach((b) => {
+        b.vx += (Math.random() - 0.5) * 20;
+        b.vy = -(11 + Math.random() * 11);
+        b.vAngle = (Math.random() - 0.5) * 0.35;
+      });
+      playPopSound(310, 0.08, 0.15);
+    }
+
+    function stepPhysics() {
+      const balls = state.balls;
+      if (balls.length === 0) return;
+
+      const subSteps = 3;
+      const gravity = 0.46 / subSteps;
+      const wallLeft = 14;
+      const wallRight = state.canvasWidth - 14;
+      const ceilingY = 12;
+      const floorY = getFloorY();
+
+      for (let step = 0; step < subSteps; step++) {
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          b.vy += gravity;
+          b.x += b.vx / subSteps;
+          b.y += b.vy / subSteps;
+          b.angle += b.vAngle / subSteps;
+
+          b.vx *= 0.996;
+          b.vy *= 0.997;
+          b.vAngle *= 0.985;
+
+          if (b.x - b.r < wallLeft) {
+            b.x = wallLeft + b.r;
+            b.vx = Math.abs(b.vx) * 0.72;
+            b.vAngle = b.vy * 0.015;
+            playBounceClick(Math.abs(b.vx));
+          }
+          if (b.x + b.r > wallRight) {
+            b.x = wallRight - b.r;
+            b.vx = -Math.abs(b.vx) * 0.72;
+            b.vAngle = -b.vy * 0.015;
+            playBounceClick(Math.abs(b.vx));
+          }
+          if (b.y - b.r < ceilingY && b.vy < 0) {
+            b.y = ceilingY + b.r;
+            b.vy = Math.abs(b.vy) * 0.65;
+          }
+          if (b.y + b.r > floorY) {
+            b.y = floorY - b.r;
+            if (Math.abs(b.vy) > 1.8) {
+              playBounceClick(Math.abs(b.vy));
+              b.vy = -Math.abs(b.vy) * 0.58;
+            } else {
+              b.vy = 0;
+            }
+            b.vx *= 0.955;
+            b.vAngle = b.vx / b.r;
+            if (Math.abs(b.vx) < 0.04) b.vx = 0;
+          }
+        }
+
+        for (let i = 0; i < balls.length; i++) {
+          for (let j = i + 1; j < balls.length; j++) {
+            const a = balls[i];
+            const b = balls[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const distSq = dx * dx + dy * dy;
+            const minDist = a.r + b.r + 1.5;
+
+            if (distSq < minDist * minDist) {
+              const dist = Math.sqrt(distSq) || 0.01;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = (minDist - dist) * 0.5;
+
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+
+              if (velAlongNormal < 0) {
+                const impulse = -(1 + 0.66) * velAlongNormal * 0.5;
+                a.vx -= impulse * nx;
+                a.vy -= impulse * ny;
+                b.vx += impulse * nx;
+                b.vy += impulse * ny;
+
+                const spinKick = (rvx * ny - rvy * nx) * 0.008;
+                a.vAngle -= spinKick;
+                b.vAngle += spinKick;
+                playBounceClick(Math.abs(velAlongNormal));
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function drawBalls() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, state.canvasWidth, state.canvasHeight);
+      const floorY = getFloorY();
+
+      // 地面陰影
+      for (const b of state.balls) {
+        const heightAboveFloor = Math.max(0, floorY - (b.y + b.r));
+        const shadowScale = Math.max(0.25, 1 - heightAboveFloor / 360);
+        const shadowAlpha = Math.max(0.05, 0.18 * shadowScale);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(b.x, floorY + 4, b.r * 0.78 * shadowScale, b.r * 0.2 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(44, 49, 58, ${shadowAlpha})`;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 雙色扭蛋球本體
+      for (const b of state.balls) {
+        const isHover = state.hoveredBall === b;
+        const drawR = isHover ? b.r * 1.06 : b.r;
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+
+        if (isHover) {
+          ctx.beginPath();
+          ctx.arc(0, 0, drawR + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = "#cf5c51";
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        }
+
+        ctx.rotate(b.angle);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, drawR, 0, Math.PI * 2);
+        ctx.save();
+        ctx.clip();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-drawR, -drawR, drawR * 2, drawR * 2);
+
+        ctx.fillStyle = b.color;
+        ctx.fillRect(-drawR, 0, drawR * 2, drawR);
+
+        ctx.beginPath();
+        ctx.arc(-drawR * 0.22, -drawR * 0.22, drawR * 0.55, Math.PI * 1.08, Math.PI * 1.48);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
+        ctx.lineWidth = Math.max(2.5, drawR * 0.1);
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-drawR, 0);
+        ctx.lineTo(drawR, 0);
+        ctx.strokeStyle = "#2c313a";
+        ctx.lineWidth = Math.max(2, drawR * 0.065);
+        ctx.stroke();
+
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, drawR, 0, Math.PI * 2);
+        ctx.strokeStyle = "#2c313a";
+        ctx.lineWidth = Math.max(2.6, drawR * 0.09);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+    }
+
+    function animateLoop() {
+      if (!state.selectedBall) {
+        stepPhysics();
+      }
+      drawBalls();
+      requestAnimationFrame(animateLoop);
+    }
+
+    /* ================= 4. 點擊選球、隨機抽球、放回與抽出 ================= */
+    function hitTestBall(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      for (let i = state.balls.length - 1; i >= 0; i--) {
+        const b = state.balls[i];
+        const dx = x - b.x;
+        const dy = y - b.y;
+        if (dx * dx + dy * dy <= (b.r + 6) * (b.r + 6)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+    function openBall(ball) {
+      if (!ball) return;
+      state.selectedBall = ball;
+      state.hoveredBall = null;
+      canvas.style.cursor = "default";
+
+      document.getElementById("revealBallHalf").setAttribute("fill", ball.color);
+      document.getElementById("revealNumberText").textContent = `${ball.number} 號`;
+
+      const graphic = document.getElementById("revealBallGraphic");
+      graphic.classList.remove("pop-reveal");
+      void graphic.offsetWidth;
+      graphic.classList.add("pop-reveal");
+
+      document.getElementById("revealOverlay").classList.remove("hidden");
+      playRevealChime();
+    }
+
+    function putBackBall() {
+      if (!state.selectedBall) return;
+      const b = state.selectedBall;
+      b.vy = -8;
+      b.vx = (Math.random() - 0.5) * 6;
+      state.selectedBall = null;
+      document.getElementById("revealOverlay").classList.add("hidden");
+      showToast(`已將「${b.number} 號」放回球池`);
+    }
+
+    function takeOutBall() {
+      if (!state.selectedBall) return;
+      const b = state.selectedBall;
+      state.balls = state.balls.filter((item) => item.id !== b.id);
+      state.drawnNumbers.push(b.number);
+      state.selectedBall = null;
+      document.getElementById("revealOverlay").classList.add("hidden");
+      updateStatusUI();
+      showToast(`已抽出「${b.number} 號」`);
+    }
+
+    function randomDrawOneBall() {
+      if (state.balls.length === 0 || state.selectedBall) return;
+      shakeAllBalls();
+      setTimeout(() => {
+        if (state.balls.length === 0 || state.selectedBall) return;
+        const idx = Math.floor(Math.random() * state.balls.length);
+        openBall(state.balls[idx]);
+      }, 360);
+    }
+
+    /* ================= 5. 介面狀態更新與彈窗 ================= */
+    function renderClassSelect() {
+      const sel = document.getElementById("classSelect");
+      sel.innerHTML = Object.entries(appConfig.classes)
+        .map(([id, cls]) => `<option value="${id}" ${id === appConfig.currentClassId ? "selected" : ""}>${cls.name}</option>`)
+        .join("");
+    }
+
+    function updateStatusUI() {
+      const total = state.balls.length + state.drawnNumbers.length;
+      document.getElementById("poolBadge").textContent = `剩餘 ${state.balls.length} / ${total} 顆`;
+
+      const cls = getCurrentClass();
+      const allExcluded = [...new Set([...(cls.missingSeats || []), ...(cls.absentSeats || [])])].sort((a, b) => a - b);
+      const exBadge = document.getElementById("excludedBadge");
+      if (allExcluded.length > 0) {
+        exBadge.textContent = `已排除：${allExcluded.join(", ")}`;
+        exBadge.classList.remove("hidden");
+      } else {
+        exBadge.classList.add("hidden");
+      }
+
+      const histBar = document.getElementById("historyBar");
+      const histList = document.getElementById("historyList");
+      if (state.drawnNumbers.length === 0) {
+        histBar.classList.add("hidden");
+      } else {
+        histBar.classList.remove("hidden");
+        histList.innerHTML = state.drawnNumbers
+          .map((n) => `<span class="history-chip">${n} 號</span>`)
+          .join("");
+      }
+
+      const isEmpty = state.balls.length === 0;
+      document.getElementById("emptyArenaOverlay").classList.toggle("hidden", !isEmpty);
+      document.getElementById("btnShake").disabled = isEmpty;
+      document.getElementById("btnRandomDraw").disabled = isEmpty;
+    }
+
+    function openSettingsModal() {
+      const cls = getCurrentClass();
+      document.getElementById("inputClassName").value = cls.name;
+      document.getElementById("inputMaxSeat").value = cls.maxSeat;
+      document.getElementById("inputMissingSeats").value = (cls.missingSeats || []).join(", ");
+      document.getElementById("inputAbsentSeats").value = (cls.absentSeats || []).join(", ");
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    /* ================= 6. 事件綁定與啟動 ================= */
+    function bindEvents() {
+      window.addEventListener("resize", resizeCanvas);
+
+      canvas.addEventListener("mousemove", (e) => {
+        if (state.selectedBall) return;
+        const hit = hitTestBall(e.clientX, e.clientY);
+        state.hoveredBall = hit;
+        canvas.style.cursor = hit ? "pointer" : "default";
+      });
+
+      canvas.addEventListener("mouseleave", () => {
+        state.hoveredBall = null;
+        canvas.style.cursor = "default";
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (state.selectedBall) return;
+        const hit = hitTestBall(e.clientX, e.clientY);
+        if (hit) openBall(hit);
+      });
+
+      document.getElementById("classSelect").addEventListener("change", (e) => {
+        appConfig.currentClassId = e.target.value;
+        saveConfig();
+        spawnBalls();
+        showToast(`已切換至「${getCurrentClass().name}」`);
+      });
+
+      document.getElementById("excludedBadge").addEventListener("click", openSettingsModal);
+
+      document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+        state.soundEnabled = !state.soundEnabled;
+        e.currentTarget.textContent = state.soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
+        if (state.soundEnabled) playPopSound(520, 0.08, 0.14);
+        showToast(state.soundEnabled ? "已開啟扭蛋球音效" : "已關閉音效");
+      });
+
+      document.getElementById("btnShake").addEventListener("click", shakeAllBalls);
+      document.getElementById("btnRandomDraw").addEventListener("click", randomDrawOneBall);
+      document.getElementById("btnOpenSettings").addEventListener("click", openSettingsModal);
+      document.getElementById("btnOpenReset").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.remove("hidden");
+      });
+      document.getElementById("emptyResetBtn").addEventListener("click", spawnBalls);
+
+      document.getElementById("btnPutBack").addEventListener("click", putBackBall);
+      document.getElementById("btnTakeOut").addEventListener("click", takeOutBall);
+
+      document.getElementById("btnClearAbsent").addEventListener("click", () => {
+        document.getElementById("inputAbsentSeats").value = "";
+      });
+
+      document.getElementById("btnSaveSettings").addEventListener("click", () => {
+        const cls = getCurrentClass();
+        const newName = document.getElementById("inputClassName").value.trim();
+        if (newName) cls.name = newName;
+
+        const maxVal = parseInt(document.getElementById("inputMaxSeat").value, 10);
+        cls.maxSeat = Math.max(2, Math.min(60, Number.isNaN(maxVal) ? cls.maxSeat : maxVal));
+        cls.missingSeats = parseSeatList(document.getElementById("inputMissingSeats").value, cls.maxSeat);
+        cls.absentSeats = parseSeatList(document.getElementById("inputAbsentSeats").value, cls.maxSeat);
+
+        saveConfig();
+        renderClassSelect();
+        document.getElementById("settingsModal").classList.add("hidden");
+        spawnBalls();
+        showToast(`✅「${cls.name}」設定已儲存！`);
+      });
+
+      document.getElementById("btnConfirmReset").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.add("hidden");
+        spawnBalls();
+        showToast("🔄 球池已重新裝滿！");
+      });
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById(btn.getAttribute("data-close")).classList.add("hidden");
+        });
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+        bg.addEventListener("click", (e) => {
+          if (e.target === bg) bg.classList.add("hidden");
+        });
+      });
+    }
+
+    window.onload = function () {
+      try {
+        canvas = document.getElementById("arenaCanvas");
+        ctx = canvas.getContext("2d");
+
+        loadConfig();
+        renderClassSelect();
+        resizeCanvas();
+        bindEvents();
+        spawnBalls();
+        animateLoop();
+      } catch (err) {
+        console.error("扭蛋球抽籤機初始化失敗：", err);
+      }
+    };
+  </script>
+</body>
+</html>
