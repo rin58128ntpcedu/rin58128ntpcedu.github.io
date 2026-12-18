@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>線上練習測驗站</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       日系無印筆記風｜學生線上練習站（平板／手機／電腦皆好點）
+       支援 ?api=老師GAS網址&unit=測驗代碼，成績直接寫回該位老師的試算表
+       ===================================================================== */
+    :root {
+      --bg-paper: #f7f6f2;
+      --card-bg: #ffffff;
+      --soft-bg: #f1efe9;
+      --ink-dark: #2c313a;
+      --ink-muted: #616975;
+      --border-soft: #d9d6cc;
+      --border-strong: #2c313a;
+
+      --navy: #2b4c7e;
+      --navy-soft: #edf2f8;
+      --sage: #4d8a72;
+      --sage-soft: #e6f4ee;
+      --amber: #e8b44c;
+      --amber-soft: #fdf5e2;
+      --brick: #cf5c51;
+      --brick-soft: #fbeee9;
+
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(rgba(44, 49, 58, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(44, 49, 58, 0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink-dark);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= 1. 頂部標題列 ================= */
+    .topbar {
+      background-color: var(--navy);
+      color: #ffffff;
+      border-bottom: 3px solid var(--border-strong);
+      padding: 14px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    .student-tag {
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* ================= 2. 主容器與共用卡片 ================= */
+    .container {
+      flex: 1;
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 26px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .paper-card {
+      background-color: var(--card-bg);
+      border: 3px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 6px 6px 0 rgba(44, 49, 58, 0.14);
+      padding: 28px;
+    }
+
+    .ui-btn {
+      border: 2.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px 22px;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 0 var(--border-strong);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .ui-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--border-strong);
+    }
+
+    .ui-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    .ui-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-navy  { background-color: var(--navy); color: #ffffff; }
+    .btn-sage  { background-color: var(--sage); color: #ffffff; }
+    .btn-amber { background-color: var(--amber); color: var(--ink-dark); }
+    .btn-soft  { background-color: var(--bg-paper); color: var(--ink-dark); }
+
+    /* ================= 3. 登入開始畫面 ================= */
+    .login-card {
+      max-width: 500px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .login-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    .alert-box {
+      background-color: var(--brick-soft);
+      border: 2px solid var(--brick);
+      color: #8f2d24;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background-color: var(--bg-paper);
+      color: var(--ink-dark);
+    }
+
+    .text-input:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .text-input[readonly] {
+      background-color: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    /* ================= 4. 作答畫面 ================= */
+    .quiz-progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .quiz-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background-color: #e4e1d8;
+      border: 2px solid var(--border-strong);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--sage);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .q-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .q-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background-color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .q-dot.is-answered {
+      background-color: var(--sage-soft);
+      border-color: var(--sage);
+      color: #215943;
+    }
+
+    .q-dot.is-current {
+      background-color: var(--amber);
+      border-color: var(--border-strong);
+      color: var(--ink-dark);
+      box-shadow: 0 2px 0 var(--border-strong);
+    }
+
+    .q-stem {
+      font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+      font-weight: 900;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      border: 2.5px solid var(--border-strong);
+      border-radius: 16px;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(44, 49, 58, 0.14);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .opt-btn:hover {
+      background-color: var(--amber-soft);
+    }
+
+    .opt-btn.is-selected {
+      background-color: var(--amber-soft);
+      border-color: var(--navy);
+      box-shadow: 0 3px 0 var(--navy);
+    }
+
+    .opt-key {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.is-selected .opt-key {
+      background-color: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .quiz-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= 5. 成績與逐題訂正畫面 ================= */
+    .score-hero {
+      text-align: center;
+      padding: 24px 16px;
+      background-color: var(--navy-soft);
+      border: 2.5px solid var(--border-strong);
+      border-radius: 18px;
+      margin-bottom: 20px;
+    }
+
+    .score-num {
+      font-size: 3.4rem;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .score-detail {
+      font-size: 1.05rem;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    .upload-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .review-item {
+      border: 2px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px 18px;
+      background-color: #ffffff;
+    }
+
+    .review-item.is-ok {
+      border-left: 8px solid var(--sage);
+    }
+
+    .review-item.is-wrong {
+      border-left: 8px solid var(--brick);
+      background-color: #fffdfa;
+    }
+
+    .review-q {
+      font-size: 1.04rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .review-ans {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .review-exp {
+      background-color: var(--soft-bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    /* ================= 6. 交卷確認彈窗與吐司 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(44, 49, 58, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      border: 3px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 8px 0 var(--border-strong);
+      max-width: 420px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .modal-card h3 {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .modal-card p {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btns .ui-btn {
+      flex: 1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background-color: var(--ink-dark);
+      color: #ffffff;
+      border: 2px solid var(--amber);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .paper-card {
+        padding: 20px 16px;
+      }
+      .field-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>📝</span>
+        <span>線上練習測驗站</span>
+      </div>
+      <div id="studentHeaderTag" class="student-tag hidden"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== 畫面 1：登入與輸入班級座號 ==================== -->
+    <section id="viewLogin" class="paper-card login-card">
+      <h1 class="login-title">準備好開始練習了嗎？</h1>
+      <p class="login-sub">填好班級與座號，按「開始練習」就能作答囉！</p>
+
+      <div id="missingApiBox" class="alert-box hidden">
+        ⚠️ 這個網頁還沒有連接到老師的題庫喔！<br />
+        請直接點選老師在 <strong>Google Classroom</strong> 或 <strong>Padlet</strong> 提供的練習連結進入。
+      </div>
+
+      <div id="loginErrorBox" class="alert-box hidden"></div>
+
+      <form id="loginForm">
+        <div class="field-group">
+          <label class="field-label" for="inputQuizCode">測驗代碼 / 單元代碼</label>
+          <input id="inputQuizCode" type="text" class="text-input" placeholder="例如：3003" required />
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label" for="inputClass">班級（數字）</label>
+            <input id="inputClass" type="text" inputmode="numeric" class="text-input" placeholder="例如：301" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inputSeat">座號（數字）</label>
+            <input id="inputSeat" type="number" min="1" max="50" class="text-input" placeholder="例如：5" required />
+          </div>
+        </div>
+
+        <button id="btnStartQuiz" type="submit" class="ui-btn btn-sage" style="width: 100%; margin-top: 6px; padding: 14px;">
+          🚀 開始練習
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== 畫面 2：作答主畫面 ==================== -->
+    <section id="viewQuiz" class="paper-card hidden">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-meta">
+          <span id="quizCounterText">第 1 / 10 題</span>
+          <span id="answeredCountText">已作答 0 題</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div id="questionDots" class="q-dots"></div>
+      </div>
+
+      <h2 id="quizQuestionText" class="q-stem"></h2>
+      <div id="quizOptionsList" class="opt-list"></div>
+
+      <div class="quiz-actions">
+        <button id="btnQuizPrev" type="button" class="ui-btn btn-soft">◀ 上一題</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="btnQuizNext" type="button" class="ui-btn btn-navy">下一題 ▶</button>
+          <button id="btnOpenSubmitModal" type="button" class="ui-btn btn-amber">✅ 檢查並交卷</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 3：成績與逐題解析 ==================== -->
+    <section id="viewResult" class="paper-card hidden">
+      <div class="score-hero">
+        <div id="resultScore" class="score-num">100 分</div>
+        <div id="resultCorrectText" class="score-detail">答對 10 / 10 題</div>
+        <div id="uploadStatusPill" class="upload-status">☁️ 正在傳送成績給老師…</div>
+        <div style="margin-top: 16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button id="btnRetryUpload" type="button" class="ui-btn btn-amber hidden">🔄 重新傳送成績</button>
+          <button id="btnPlayAgain" type="button" class="ui-btn btn-navy">🔄 再練習一次</button>
+        </div>
+      </div>
+
+      <h3 style="font-size:1.2rem; font-weight:900; margin-bottom:6px;">📖 逐題訂正與解析</h3>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+
+  </main>
+
+  <!-- 交卷確認彈窗 -->
+  <div id="submitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>確定要交卷了嗎？</h3>
+      <p id="submitModalMsg">交卷後會立刻幫你算分數並顯示解析喔！</p>
+      <div class="modal-btns">
+        <button id="btnCancelSubmit" type="button" class="ui-btn btn-soft">再檢查一下</button>
+        <button id="btnConfirmSubmit" type="button" class="ui-btn btn-sage">確定交卷！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       公務版學生線上練習站｜對接通用 Code.gs (getQuestions + submitQuiz)
+       ===================================================================== */
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      apiUrl: "",
+      quizCode: "",
+      fixedIds: "",
+      className: "",
+      seatNumber: "",
+      questions: [],
+      answers: {}, // { index: 'A' }
+      currentIndex: 0,
+      lastPayload: null
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function showView(viewId) {
+      ["viewLogin", "viewQuiz", "viewResult"].forEach((id) => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function normalizeQuestion(raw, idx) {
+      let options = [];
+      if (Array.isArray(raw.options)) {
+        options = raw.options
+          .map((opt, i) => {
+            if (opt && typeof opt === "object") {
+              return {
+                key: String(opt.key || LETTERS[i] || i + 1).trim().toUpperCase(),
+                text: String(opt.text ?? "").trim()
+              };
+            }
+            return { key: LETTERS[i] || String(i + 1), text: String(opt ?? "").trim() };
+          })
+          .filter((o) => o.text !== "");
+      }
+      return {
+        id: String(raw.id || `Q${idx + 1}`).trim(),
+        tag: String(raw.tag || "").trim(),
+        question: String(raw.question || "").trim(),
+        options,
+        answer: String(raw.answer || "").trim().toUpperCase(),
+        explanation: String(raw.explanation || "").trim()
+      };
+    }
+
+    async function startQuizFlow(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("loginErrorBox");
+      errBox.classList.add("hidden");
+
+      if (!state.apiUrl || !state.apiUrl.startsWith("http")) {
+        showToast("請從老師提供的專屬連結進入喔！");
+        return;
+      }
+
+      const code = document.getElementById("inputQuizCode").value.trim();
+      const cls = document.getElementById("inputClass").value.trim();
+      const seat = document.getElementById("inputSeat").value.trim();
+
+      if (!code || !cls || !seat) {
+        showToast("請把代碼、班級與座號都填完整喔！");
+        return;
+      }
+
+      state.quizCode = code;
+      state.className = cls;
+      state.seatNumber = seat;
+
+      const btn = document.getElementById("btnStartQuiz");
+      btn.disabled = true;
+      btn.textContent = "☁️ 正在下載題目…";
+
+      try {
+        const params = { action: "getQuestions" };
+        if (state.fixedIds) params.ids = state.fixedIds;
+        else params.unit = code;
+
+        const sep = state.apiUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${state.apiUrl}${sep}${new URLSearchParams(params).toString()}`);
+        if (!res.ok) throw new Error(`連線失敗（${res.status}）`);
+
+        const payload = await res.json();
+        if (payload.status === "closed") {
+          errBox.textContent = `🔒 ${payload.message || "這份測驗目前還沒開放喔！"}`;
+          errBox.classList.remove("hidden");
+          return;
+        }
+        if (payload.status !== "success") {
+          throw new Error(payload.message || "無法讀取題目");
+        }
+
+        const list = Array.isArray(payload.data) ? payload.data : [];
+        if (list.length === 0) {
+          errBox.textContent = `⚠️ 找不到代碼「${code}」的題目，請確認代碼有沒有打錯喔！`;
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        state.questions = list.map(normalizeQuestion);
+        state.answers = {};
+        state.currentIndex = 0;
+
+        const headerTag = document.getElementById("studentHeaderTag");
+        headerTag.textContent = `${cls} 班 ${seat} 號｜代碼 ${code}`;
+        headerTag.classList.remove("hidden");
+
+        renderQuizQuestion();
+        showView("viewQuiz");
+      } catch (err) {
+        console.error(err);
+        errBox.textContent = `⚠️ 題目載入失敗：${err.message || err}`;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 開始練習";
+      }
+    }
+
+    function renderQuizQuestion() {
+      const total = state.questions.length;
+      const idx = state.currentIndex;
+      const q = state.questions[idx];
+      const answeredCount = Object.keys(state.answers).length;
+
+      document.getElementById("quizCounterText").textContent = `第 ${idx + 1} / ${total} 題`;
+      document.getElementById("answeredCountText").textContent = `已作答 ${answeredCount} / ${total} 題`;
+      document.getElementById("progressFill").style.width = `${Math.round((answeredCount / total) * 100)}%`;
+
+      // 題號快速跳轉小方格
+      document.getElementById("questionDots").innerHTML = state.questions
+        .map((_, i) => {
+          let cls = "q-dot";
+          if (state.answers[i]) cls += " is-answered";
+          if (i === idx) cls += " is-current";
+          return `<button type="button" class="${cls}" data-dot-idx="${i}">${i + 1}</button>`;
+        })
+        .join("");
+
+      document.getElementById("quizQuestionText").textContent = `${idx + 1}. ${q.question}`;
+
+      const picked = state.answers[idx] || "";
+      document.getElementById("quizOptionsList").innerHTML = q.options
+        .map((opt) => {
+          const sel = picked === opt.key ? "is-selected" : "";
+          return `
+            <button type="button" class="opt-btn ${sel}" data-opt-key="${opt.key}">
+              <span class="opt-key">${opt.key}</span>
+              <span>${opt.text}</span>
+            </button>`;
+        })
+        .join("");
+
+      document.getElementById("btnQuizPrev").disabled = idx <= 0;
+      document.getElementById("btnQuizNext").classList.toggle("hidden", idx >= total - 1);
+    }
+
+    async function uploadQuizResult(payload) {
+      const statusEl = document.getElementById("uploadStatusPill");
+      const retryBtn = document.getElementById("btnRetryUpload");
+      statusEl.textContent = "☁️ 正在傳送成績給老師…";
+      retryBtn.classList.add("hidden");
+
+      try {
+        const res = await fetch(state.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          statusEl.textContent = "🟢 成績已成功傳送給老師！";
+        } else {
+          throw new Error(data.message || "寫入失敗");
+        }
+      } catch (err) {
+        console.error("成績上傳失敗：", err);
+        statusEl.textContent = "⚠️ 網路不穩，成績尚未送出";
+        retryBtn.classList.remove("hidden");
+      }
+    }
+
+    async function finishAndGradeQuiz() {
+      const total = state.questions.length;
+      let correctCount = 0;
+      const wrongTagsSet = new Set();
+      const details = [];
+
+      const reviewHtml = state.questions
+        .map((q, i) => {
+          const userAns = state.answers[i] || "";
+          const isCorrect = userAns === q.answer;
+          if (isCorrect) correctCount++;
+          else if (q.tag) wrongTagsSet.add(q.tag);
+
+          details.push({
+            id: q.id,
+            userAns,
+            correctAns: q.answer,
+            isCorrect
+          });
+
+          const userOpt = q.options.find((o) => o.key === userAns);
+          const corrOpt = q.options.find((o) => o.key === q.answer);
+          const userDisplay = userAns ? `${userAns}. ${userOpt ? userOpt.text : ""}` : "（未作答）";
+          const corrDisplay = `${q.answer}. ${corrOpt ? corrOpt.text : ""}`;
+
+          return `
+            <div class="review-item ${isCorrect ? "is-ok" : "is-wrong"}">
+              <div class="review-q">${isCorrect ? "⭕" : "❌"} 第 ${i + 1} 題：${q.question}</div>
+              <div class="review-ans">
+                <span style="color:${isCorrect ? "#2b634e" : "#cf5c51"};">你的答案：${userDisplay}</span>
+                ${isCorrect ? "" : `<span style="color:#2b634e;">正確答案：${corrDisplay}</span>`}
+              </div>
+              <div class="review-exp">💡 解析：${q.explanation || "請參考課本重點複習喔！"}</div>
+            </div>`;
+        })
+        .join("");
+
+      const score = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      document.getElementById("resultScore").textContent = `${score} 分`;
+      document.getElementById("resultCorrectText").textContent = `答對 ${correctCount} / ${total} 題`;
+      document.getElementById("reviewList").innerHTML = reviewHtml;
+
+      showView("viewResult");
+
+      state.lastPayload = {
+        action: "submitQuiz",
+        quizCode: state.quizCode,
+        className: state.className,
+        seatNumber: state.seatNumber,
+        score,
+        correctCount,
+        totalCount: total,
+        wrongTags: [...wrongTagsSet],
+        details
+      };
+
+      await uploadQuizResult(state.lastPayload);
+    }
+
+    function bindEvents() {
+      document.getElementById("loginForm").addEventListener("submit", startQuizFlow);
+
+      document.getElementById("questionDots").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-dot-idx]");
+        if (!btn) return;
+        state.currentIndex = Number(btn.dataset.dotIdx);
+        renderQuizQuestion();
+      });
+
+      document.getElementById("quizOptionsList").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-opt-key]");
+        if (!btn) return;
+        state.answers[state.currentIndex] = btn.dataset.optKey;
+        renderQuizQuestion();
+      });
+
+      document.getElementById("btnQuizPrev").addEventListener("click", () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderQuizQuestion();
+        }
+      });
+
+      document.getElementById("btnQuizNext").addEventListener("click", () => {
+        if (state.currentIndex < state.questions.length - 1) {
+          state.currentIndex++;
+          renderQuizQuestion();
+        }
+      });
+
+      // 交卷確認彈窗
+      const submitModal = document.getElementById("submitModal");
+      document.getElementById("btnOpenSubmitModal").addEventListener("click", () => {
+        const unanswered = state.questions.length - Object.keys(state.answers).length;
+        document.getElementById("submitModalMsg").textContent =
+          unanswered > 0
+            ? `你還有 ${unanswered} 題還沒寫完喔！確定要現在交卷嗎？`
+            : "全部題目都寫完囉！確定要交卷看分數與解析嗎？";
+        submitModal.classList.remove("hidden");
+      });
+
+      document.getElementById("btnCancelSubmit").addEventListener("click", () => {
+        submitModal.classList.add("hidden");
+      });
+
+      document.getElementById("btnConfirmSubmit").addEventListener("click", () => {
+        submitModal.classList.add("hidden");
+        finishAndGradeQuiz();
+      });
+
+      document.getElementById("btnRetryUpload").addEventListener("click", () => {
+        if (state.lastPayload) uploadQuizResult(state.lastPayload);
+      });
+
+      document.getElementById("btnPlayAgain").addEventListener("click", () => {
+        showView("viewLogin");
+      });
+    }
+
+    window.onload = function () {
+      const params = new URLSearchParams(window.location.search);
+      state.apiUrl = (params.get("api") || "").trim();
+      state.fixedIds = (params.get("ids") || "").trim();
+      const presetUnit = (params.get("unit") || params.get("code") || "").trim();
+
+      const codeInput = document.getElementById("inputQuizCode");
+      if (presetUnit) {
+        codeInput.value = presetUnit;
+        codeInput.readOnly = true;
+      } else if (state.fixedIds) {
+        codeInput.value = "指定練習";
+        codeInput.readOnly = true;
+      }
+
+      if (!state.apiUrl || !state.apiUrl.startsWith("http")) {
+        document.getElementById("missingApiBox").classList.remove("hidden");
+        document.getElementById("btnStartQuiz").disabled = true;
+      }
+
+      bindEvents();
+    };
+  </script>
+</body>
+</html>
