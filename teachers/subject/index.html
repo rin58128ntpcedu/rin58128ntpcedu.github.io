@@ -544,7 +544,7 @@
       </button>
 
       <!-- 左下：扭蛋球抽籤 -->
-      <a class="feature-card theme-amber" href="tools/lottery/index.html" target="_blank" rel="noopener noreferrer">
+      <a class="feature-card theme-amber" href="../tools/lottery/index.html" target="_blank" rel="noopener noreferrer">
         <div class="card-top">
           <div class="card-icon" aria-hidden="true">🎱</div>
           <div>
@@ -759,7 +759,7 @@
       // 2. 左上卡：大螢幕題目練習（自動帶入已記住的題庫網址）
       document.getElementById("btnOpenSlides").addEventListener("click", () => {
         const api = getSavedApi();
-        const target = new URL("tools/quiz_slides/index.html", window.location.href);
+        const target = new URL("../tools/quiz_slides/index.html", window.location.href);
         if (api) target.searchParams.set("api", api);
         window.open(target.toString(), "_blank", "noopener,noreferrer");
       });
@@ -775,7 +775,7 @@
         // 順手幫老師存進本機
         if (api !== getSavedApi()) saveApi(api);
 
-        const url = new URL("tools/quiz_student/index.html", window.location.href);
+        const url = new URL("../tools/quiz_student/index.html", window.location.href);
         url.searchParams.set("api", api);
         if (unit) url.searchParams.set("unit", unit);
         return url.toString();
