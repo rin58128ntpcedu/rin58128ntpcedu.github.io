@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>大螢幕題目練習｜課堂小工具</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       日系無印筆記風（公務共用版・全齡友善・高對比教室投影）
+       ===================================================================== */
+    :root {
+      --bg-paper: #f7f6f2;
+      --card-bg: #ffffff;
+      --soft-bg: #f1efe9;
+      --ink-dark: #2c313a;
+      --ink-muted: #616975;
+      --border-soft: #d9d6cc;
+      --border-strong: #2c313a;
+
+      --navy: #2b4c7e;
+      --navy-soft: #edf2f8;
+      --sage: #4d8a72;
+      --sage-soft: #e6f4ee;
+      --amber: #e8b44c;
+      --amber-soft: #fdf5e2;
+      --brick: #cf5c51;
+      --brick-soft: #fbeee9;
+
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --q-scale: 1;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(rgba(44, 49, 58, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(44, 49, 58, 0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= 1. 頂部控制列 ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--navy);
+      color: #ffffff;
+      border-bottom: 3px solid var(--border-strong);
+      padding: 10px 18px;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ui-btn {
+      border: 2px solid var(--border-strong);
+      border-radius: 999px;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 var(--border-strong);
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .ui-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--border-strong);
+    }
+
+    .ui-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    .ui-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn-amber { background-color: var(--amber); color: var(--ink-dark); }
+    .btn-sage  { background-color: var(--sage); color: #ffffff; }
+    .btn-navy  { background-color: var(--navy); color: #ffffff; }
+    .btn-soft  { background-color: var(--bg-paper); color: var(--ink-dark); }
+
+    .btn-square {
+      border-radius: 12px;
+      padding: 7px 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    /* ================= 2. 滿版答題簡報舞台 ================= */
+    .main-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide-card {
+      background-color: var(--card-bg);
+      border: 3px solid var(--border-strong);
+      border-radius: 24px;
+      box-shadow: 6px 6px 0 rgba(44, 49, 58, 0.15);
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed var(--border-soft);
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .chip-id   { background-color: var(--navy); color: #ffffff; }
+    .chip-unit { background-color: var(--amber-soft); color: #7a5205; }
+    .chip-tag  { background-color: var(--soft-bg); color: var(--ink-dark); }
+    .chip-diff-easy { background-color: var(--sage-soft); color: #225c46; }
+    .chip-diff-med  { background-color: var(--navy-soft); color: var(--navy); }
+    .chip-diff-hard { background-color: var(--brick-soft); color: #9c342a; }
+
+    .clear-pick-link {
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .question-stem {
+      font-size: calc(clamp(1.38rem, 2.7vw, 2.15rem) * var(--q-scale));
+      line-height: 1.5;
+      font-weight: 900;
+      color: var(--ink-dark);
+      word-break: break-word;
+    }
+
+    /* 四大選項 2×2 卡片 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .option-btn {
+      width: 100%;
+      border: 2.5px solid var(--border-strong);
+      border-radius: 16px;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      text-align: left;
+      font-family: inherit;
+      font-size: calc(clamp(1.08rem, 1.85vw, 1.45rem) * var(--q-scale));
+      line-height: 1.45;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(44, 49, 58, 0.16);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, opacity 0.2s ease;
+    }
+
+    .option-btn:hover {
+      background-color: var(--amber-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 rgba(44, 49, 58, 0.22);
+    }
+
+    .opt-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.is-picked {
+      background-color: var(--amber-soft);
+      box-shadow: 0 4px 0 var(--border-strong);
+    }
+
+    .option-btn.is-picked .opt-badge {
+      background-color: var(--amber);
+    }
+
+    .option-btn.is-correct {
+      background-color: var(--sage-soft) !important;
+      border-color: var(--sage) !important;
+      box-shadow: 0 4px 0 var(--sage) !important;
+      opacity: 1 !important;
+    }
+
+    .option-btn.is-correct .opt-badge {
+      background-color: var(--sage) !important;
+      border-color: var(--sage) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn.is-wrong-picked {
+      background-color: var(--brick-soft) !important;
+      border-style: dashed !important;
+      border-color: var(--brick) !important;
+      opacity: 0.88;
+    }
+
+    .option-btn.is-wrong-picked .opt-badge {
+      background-color: var(--brick) !important;
+      border-color: var(--brick) !important;
+      color: #ffffff !important;
+    }
+
+    .option-btn.is-dimmed {
+      opacity: 0.46;
+      box-shadow: none;
+    }
+
+    .opt-mark {
+      margin-left: auto;
+      font-weight: 900;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    /* 解析區塊 */
+    .explanation-box {
+      background-color: var(--navy-soft);
+      border: 2.5px dashed var(--navy);
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: calc(clamp(1rem, 1.45vw, 1.22rem) * var(--q-scale));
+      line-height: 1.65;
+      font-weight: 700;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      animation: fadeUp 0.22s ease-out;
+    }
+
+    /* ================= 3. 底部簡報翻頁列 ================= */
+    .bottombar {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background-color: rgba(247, 246, 242, 0.96);
+      backdrop-filter: blur(6px);
+      border-top: 2.5px solid var(--border-strong);
+      padding: 12px 18px;
+    }
+
+    .bottombar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      padding: 11px 24px;
+      font-size: 1.02rem;
+    }
+
+    .reveal-btn {
+      padding: 12px 30px;
+      font-size: 1.08rem;
+    }
+
+    /* ================= 4. 彈窗與吐司 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(44, 49, 58, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      border: 3px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 8px 0 var(--border-strong);
+      max-width: 540px;
+      width: 100%;
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px dashed var(--border-soft);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.28rem;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-paper);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .field-block {
+      margin-bottom: 16px;
+    }
+
+    .field-block.soft-panel {
+      background-color: var(--soft-bg);
+      border: 2px dashed var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      background-color: #ffffff;
+      color: var(--ink-dark);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--navy);
+      background-color: var(--amber-soft);
+    }
+
+    .jump-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .jump-btn {
+      border-radius: 12px;
+      justify-content: center;
+      padding: 10px 6px;
+      font-size: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background-color: var(--ink-dark);
+      color: #ffffff;
+      border: 2px solid var(--amber);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 780px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .slide-card {
+        padding: 20px 18px;
+      }
+      .nav-btn span.hide-sm {
+        display: none;
+      }
+      .reveal-btn {
+        padding: 11px 18px;
+        font-size: 0.96rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. 頂部控制列 ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-group">
+        <button id="btnOpenBankModal" type="button" class="ui-btn btn-amber">
+          <span>📚</span>
+          <span id="currentQuizTitle">點此載入題目</span>
+          <span>▼</span>
+        </button>
+        <span id="sourceBadge" class="status-pill">尚未載入</span>
+      </div>
+
+      <div class="top-group">
+        <button id="btnOpenJumpModal" type="button" class="ui-btn">
+          <span id="progressCounter">0 / 0</span>
+          <span>☰ 跳題</span>
+        </button>
+      </div>
+
+      <div class="top-group">
+        <button id="btnFontDown" type="button" class="ui-btn btn-square" title="縮小字體">A−</button>
+        <button id="btnFontUp" type="button" class="ui-btn btn-square" title="放大字體">A+</button>
+        <button id="btnShuffleNow" type="button" class="ui-btn btn-square" title="打亂題目順序">🔀 洗牌</button>
+        <button id="btnFullscreen" type="button" class="ui-btn btn-square" title="全螢幕">⛶ 全螢幕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 2. 滿版答題簡報主舞台 ================= -->
+  <main class="main-stage">
+    <article class="slide-card" id="slideCard">
+      <div class="meta-bar">
+        <div class="chips-wrap" id="tagsRow"></div>
+        <button id="btnClearPick" type="button" class="clear-pick-link hidden">清除學生選項</button>
+      </div>
+
+      <h1 id="questionText" class="question-stem">
+        請點選左上角「📚 點此載入題目」，貼上你的題庫網址並輸入單元或測驗代碼即可開始投影！
+      </h1>
+
+      <div id="optionsGrid" class="options-grid"></div>
+
+      <div id="explanationBox" class="explanation-box hidden">
+        <span style="font-size: 1.4rem; flex-shrink: 0;">💡</span>
+        <div id="explanationText"></div>
+      </div>
+    </article>
+  </main>
+
+  <!-- ================= 3. 底部翻頁與公布答案列 ================= -->
+  <footer class="bottombar">
+    <div class="bottombar-inner">
+      <button id="btnPrev" type="button" class="ui-btn nav-btn" disabled>
+        <span>◀</span>
+        <span class="hide-sm">上一題</span>
+      </button>
+
+      <button id="btnReveal" type="button" class="ui-btn btn-amber reveal-btn" disabled>
+        <span>👁️</span>
+        <span>顯示答案與解析</span>
+      </button>
+
+      <button id="btnNext" type="button" class="ui-btn btn-sage nav-btn" disabled>
+        <span class="hide-sm">下一題</span>
+        <span>▶</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ================= 彈窗 1：載入題目與題庫網址設定 ================= -->
+  <div id="bankModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bankModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="bankModalTitle">📚 載入課堂題目</h2>
+        <button type="button" class="close-btn" data-close="bankModal" aria-label="關閉">✕</button>
+      </div>
+
+      <!-- 步驟 1：老師自己的題庫網址（與科任入口頁共用記憶） -->
+      <div class="field-block soft-panel">
+        <label class="field-label" for="inputApiUrl">⚙️ 我的題庫專屬網址（只需貼一次，會自動記住）</label>
+        <p class="field-hint">結尾是 /exec 的網址；若已在科任入口頁設定過，這裡會自動帶入。</p>
+        <input
+          id="inputApiUrl"
+          type="url"
+          class="text-input"
+          placeholder="https://script.google.com/macros/s/....../exec"
+        />
+      </div>
+
+      <!-- 方式 1：依測驗代碼或單元代碼抓題 -->
+      <div class="field-block">
+        <label class="field-label" for="inputQuizCode">方式 1：輸入「測驗代碼」或「單元代碼」</label>
+        <p class="field-hint">例如：3003、6401，或你在「測驗設定」自訂的代碼。</p>
+        <div class="input-row">
+          <input id="inputQuizCode" type="text" class="text-input" placeholder="例如：3003" />
+          <button id="btnLoadByCode" type="button" class="ui-btn btn-sage btn-square">載入題目</button>
+        </div>
+      </div>
+
+      <!-- 方式 2：依指定題號精準抓題 -->
+      <div class="field-block soft-panel" style="margin-bottom: 0;">
+        <label class="field-label" for="inputIdsFilter">方式 2：指定題號抓題（不受已審核狀態限制）</label>
+        <p class="field-hint">多題請用逗號或空白隔開，例如：3-3-0-001, 3-3-0-002</p>
+        <div class="input-row">
+          <input id="inputIdsFilter" type="text" class="text-input" placeholder="輸入題號..." />
+          <button id="btnLoadByIds" type="button" class="ui-btn btn-amber btn-square">依題號抓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 2：九宮格快速跳題 ================= -->
+  <div id="jumpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="jumpModalTitle">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-head">
+        <h2 id="jumpModalTitle">☰ 快速跳題</h2>
+        <button type="button" class="close-btn" data-close="jumpModal" aria-label="關閉">✕</button>
+      </div>
+      <div id="jumpGrid" class="jump-grid"></div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       公務版大螢幕題目練習器｜免寫程式共用邏輯
+       與 teachers/subject.html 共用 STORAGE_KEY，自動繼承老師的題庫網址
+       ===================================================================== */
+    const STORAGE_KEY = "school_subject_teacher_api_v1";
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      apiUrl: "",
+      queryLabel: "",
+      statusText: "尚未載入",
+      errorMessage: "",
+      questions: [],
+      currentIndex: 0,
+      pickedOptionIndex: null,
+      isRevealed: false,
+      fontScale: 1
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function saveApiUrl(url) {
+      state.apiUrl = (url || "").trim();
+      try {
+        if (state.apiUrl) localStorage.setItem(STORAGE_KEY, state.apiUrl);
+      } catch (e) {}
+    }
+
+    function loadSavedApiUrl() {
+      try {
+        return (localStorage.getItem(STORAGE_KEY) || "").trim();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function answerToIndex(ans, optionKeys) {
+      const str = String(ans || "").trim().toUpperCase();
+      if (Array.isArray(optionKeys) && optionKeys.includes(str)) return optionKeys.indexOf(str);
+      if (LETTERS.includes(str)) return LETTERS.indexOf(str);
+      if (["1", "2", "3", "4"].includes(str)) return Number(str) - 1;
+      return 0;
+    }
+
+    function normalizeQuestion(raw, idx) {
+      let options = [];
+      if (Array.isArray(raw.options)) {
+        options = raw.options
+          .map((opt, i) => {
+            if (opt && typeof opt === "object") {
+              return {
+                key: String(opt.key || LETTERS[i] || i + 1).trim().toUpperCase(),
+                text: String(opt.text ?? "").trim()
+              };
+            }
+            return { key: LETTERS[i] || String(i + 1), text: String(opt ?? "").trim() };
+          })
+          .filter((o) => o.text !== "");
+      }
+      const optionKeys = options.map((o) => o.key);
+      const rawTag = raw.tag ?? raw.tags ?? "";
+      const tags = Array.isArray(rawTag)
+        ? rawTag.map((s) => String(s).trim()).filter(Boolean)
+        : String(rawTag).split(/[,，、]+/).map((s) => s.trim()).filter(Boolean);
+
+      return {
+        id: String(raw.id || `Q${idx + 1}`).trim(),
+        unit: String(raw.unit || "").trim(),
+        tags,
+        difficulty: String(raw.difficulty || "").trim(),
+        question: String(raw.question || "").trim(),
+        options,
+        answerIndex: answerToIndex(raw.answer, optionKeys),
+        answerLetter: String(raw.answer || "").trim().toUpperCase(),
+        explanation: String(raw.explanation || "").trim()
+      };
+    }
+
+    async function fetchQuestions(paramsObj, label) {
+      if (!state.apiUrl || !state.apiUrl.startsWith("http")) {
+        showToast("⚠️ 請先貼上你的題庫專屬網址（/exec）喔！");
+        openModal("bankModal");
+        return false;
+      }
+
+      state.queryLabel = label;
+      state.statusText = "載入中…";
+      state.errorMessage = "";
+      document.getElementById("questionText").textContent = `☁️ 正在從題庫抓取「${label}」…`;
+      document.getElementById("optionsGrid").innerHTML = "";
+      document.getElementById("explanationBox").classList.add("hidden");
+      document.getElementById("sourceBadge").textContent = state.statusText;
+
+      try {
+        const qs = new URLSearchParams({ action: "getQuestions", ...paramsObj }).toString();
+        const sep = state.apiUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${state.apiUrl}${sep}${qs}`);
+        if (!res.ok) throw new Error(`連線異常（${res.status}）`);
+
+        const payload = await res.json();
+        if (payload.status === "closed") {
+          state.questions = [];
+          state.statusText = "測驗未開放";
+          state.errorMessage = payload.message || "這份測驗目前尚未開放喔！";
+          renderAll();
+          showToast(`🔒 ${state.errorMessage}`);
+          return false;
+        }
+        if (payload.status !== "success") {
+          throw new Error(payload.message || "後端回傳錯誤");
+        }
+
+        const list = Array.isArray(payload.data) ? payload.data : [];
+        if (list.length === 0) {
+          state.questions = [];
+          state.statusText = "查無題目";
+          state.errorMessage = `找不到「${label}」的題目（請確認代碼是否正確，且題庫「狀態」欄為「已審核」）。`;
+          renderAll();
+          showToast("⚠️ 查無符合條件的題目");
+          return false;
+        }
+
+        state.questions = list.map(normalizeQuestion);
+        state.currentIndex = 0;
+        state.pickedOptionIndex = null;
+        state.isRevealed = false;
+        state.statusText = `🟢 共 ${state.questions.length} 題`;
+        state.errorMessage = "";
+        renderAll();
+        showToast(`✅ 已載入「${label}」（共 ${state.questions.length} 題）`);
+        return true;
+      } catch (err) {
+        console.error(err);
+        state.questions = [];
+        state.statusText = "讀取失敗";
+        state.errorMessage = `題庫讀取失敗：${err.message || err}（請確認網址是否為 /exec 且已設為「所有人可存取」）`;
+        renderAll();
+        showToast("⚠️ 題庫讀取失敗，請檢查連線網址");
+        return false;
+      }
+    }
+
+    function renderAll() {
+      const total = state.questions.length;
+      const q = state.questions[state.currentIndex];
+
+      document.getElementById("currentQuizTitle").textContent = state.queryLabel
+        ? `題目：${state.queryLabel}`
+        : "點此載入題目";
+      document.getElementById("sourceBadge").textContent = state.statusText;
+      document.getElementById("progressCounter").textContent = total > 0 ? `${state.currentIndex + 1} / ${total}` : "0 / 0";
+
+      document.getElementById("btnPrev").disabled = total === 0 || state.currentIndex <= 0;
+      document.getElementById("btnNext").disabled = total === 0 || state.currentIndex >= total - 1;
+      document.getElementById("btnReveal").disabled = total === 0;
+
+      if (!q) {
+        document.getElementById("tagsRow").innerHTML = "";
+        document.getElementById("btnClearPick").classList.add("hidden");
+        document.getElementById("questionText").textContent =
+          state.errorMessage || "請點選左上角「📚 點此載入題目」，輸入單元代碼、測驗代碼或指定題號即可開始！";
+        document.getElementById("optionsGrid").innerHTML = "";
+        document.getElementById("explanationBox").classList.add("hidden");
+        return;
+      }
+
+      // 標籤列
+      const chips = [`<span class="chip chip-id">${q.id}</span>`];
+      if (q.unit) chips.push(`<span class="chip chip-unit">單元 ${q.unit}</span>`);
+      q.tags.forEach((t) => chips.push(`<span class="chip chip-tag">#${t}</span>`));
+      if (q.difficulty) {
+        const diffCls = q.difficulty === "易" ? "chip-diff-easy" : q.difficulty === "中" ? "chip-diff-med" : "chip-diff-hard";
+        chips.push(`<span class="chip ${diffCls}">難度：${q.difficulty}</span>`);
+      }
+      document.getElementById("tagsRow").innerHTML = chips.join("");
+
+      document.getElementById("btnClearPick").classList.toggle("hidden", state.pickedOptionIndex === null || state.isRevealed);
+      document.getElementById("questionText").textContent = q.question;
+
+      // 選項渲染
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = q.options
+        .map((opt, idx) => {
+          let cls = "option-btn";
+          let mark = "";
+
+          if (state.isRevealed) {
+            if (idx === q.answerIndex) {
+              cls += " is-correct";
+              mark = '<span class="opt-mark" style="color:#2b634e;">✓</span>';
+            } else if (idx === state.pickedOptionIndex) {
+              cls += " is-wrong-picked";
+              mark = '<span class="opt-mark" style="color:#cf5c51;">✕</span>';
+            } else {
+              cls += " is-dimmed";
+            }
+          } else if (idx === state.pickedOptionIndex) {
+            cls += " is-picked";
+          }
+
+          return `
+            <button type="button" class="${cls}" data-opt-idx="${idx}">
+              <span class="opt-badge">${opt.key}</span>
+              <span style="flex:1; padding-top:3px;">${opt.text}</span>
+              ${mark}
+            </button>`;
+        })
+        .join("");
+
+      // 解析與按鈕狀態
+      const expBox = document.getElementById("explanationBox");
+      const revealBtn = document.getElementById("btnReveal");
+      if (state.isRevealed) {
+        const ansKey = q.options[q.answerIndex]?.key || q.answerLetter || LETTERS[q.answerIndex];
+        document.getElementById("explanationText").textContent = q.explanation || `正確答案為（${ansKey}）。`;
+        expBox.classList.remove("hidden");
+        revealBtn.innerHTML = "<span>🙈</span><span>隱藏答案</span>";
+        revealBtn.classList.remove("btn-amber");
+        revealBtn.classList.add("btn-soft");
+      } else {
+        expBox.classList.add("hidden");
+        revealBtn.innerHTML = "<span>👁️</span><span>顯示答案與解析</span>";
+        revealBtn.classList.add("btn-amber");
+        revealBtn.classList.remove("btn-soft");
+      }
+    }
+
+    function goToQuestion(idx) {
+      if (idx < 0 || idx >= state.questions.length) return;
+      state.currentIndex = idx;
+      state.pickedOptionIndex = null;
+      state.isRevealed = false;
+      renderAll();
+    }
+
+    function renderJumpGrid() {
+      const grid = document.getElementById("jumpGrid");
+      if (state.questions.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:18px; color:#616975; font-weight:700;">尚未載入題目</div>';
+        return;
+      }
+      grid.innerHTML = state.questions
+        .map((_, idx) => {
+          const activeCls = idx === state.currentIndex ? "btn-amber" : "";
+          return `<button type="button" class="ui-btn jump-btn ${activeCls}" data-jump-idx="${idx}">${idx + 1}</button>`;
+        })
+        .join("");
+    }
+
+    function bindEvents() {
+      // 彈窗開關
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((bg) => {
+        bg.addEventListener("click", (e) => {
+          if (e.target === bg) bg.classList.add("hidden");
+        });
+      });
+
+      document.getElementById("btnOpenBankModal").addEventListener("click", () => {
+        document.getElementById("inputApiUrl").value = state.apiUrl;
+        openModal("bankModal");
+        setTimeout(() => document.getElementById("inputQuizCode").focus(), 60);
+      });
+
+      document.getElementById("btnOpenJumpModal").addEventListener("click", () => {
+        renderJumpGrid();
+        openModal("jumpModal");
+      });
+
+      // 依代碼載入
+      async function triggerCodeLoad() {
+        saveApiUrl(document.getElementById("inputApiUrl").value);
+        const code = document.getElementById("inputQuizCode").value.trim();
+        if (!code) {
+          showToast("請輸入測驗代碼或單元代碼喔！");
+          return;
+        }
+        closeModal("bankModal");
+        await fetchQuestions({ unit: code }, code);
+      }
+
+      document.getElementById("btnLoadByCode").addEventListener("click", triggerCodeLoad);
+      document.getElementById("inputQuizCode").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); triggerCodeLoad(); }
+      });
+
+      // 依題號載入
+      async function triggerIdsLoad() {
+        saveApiUrl(document.getElementById("inputApiUrl").value);
+        const ids = document.getElementById("inputIdsFilter").value.trim();
+        if (!ids) {
+          showToast("請輸入題號喔！");
+          return;
+        }
+        closeModal("bankModal");
+        await fetchQuestions({ ids }, "指定題號");
+      }
+
+      document.getElementById("btnLoadByIds").addEventListener("click", triggerIdsLoad);
+      document.getElementById("inputIdsFilter").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); triggerIdsLoad(); }
+      });
+
+      // 跳題
+      document.getElementById("jumpGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-jump-idx]");
+        if (!btn) return;
+        closeModal("jumpModal");
+        goToQuestion(Number(btn.dataset.jumpIdx));
+      });
+
+      // 選項點選
+      document.getElementById("optionsGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-opt-idx]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.optIdx);
+        state.pickedOptionIndex = state.pickedOptionIndex === idx ? null : idx;
+        renderAll();
+      });
+
+      document.getElementById("btnClearPick").addEventListener("click", () => {
+        state.pickedOptionIndex = null;
+        renderAll();
+      });
+
+      // 翻頁與公布答案
+      document.getElementById("btnPrev").addEventListener("click", () => goToQuestion(state.currentIndex - 1));
+      document.getElementById("btnNext").addEventListener("click", () => goToQuestion(state.currentIndex + 1));
+      document.getElementById("btnReveal").addEventListener("click", () => {
+        if (state.questions.length === 0) return;
+        state.isRevealed = !state.isRevealed;
+        renderAll();
+      });
+
+      // 字體縮放、洗牌、全螢幕
+      document.getElementById("btnFontDown").addEventListener("click", () => {
+        state.fontScale = Math.max(0.75, +(state.fontScale - 0.1).toFixed(2));
+        document.documentElement.style.setProperty("--q-scale", String(state.fontScale));
+      });
+
+      document.getElementById("btnFontUp").addEventListener("click", () => {
+        state.fontScale = Math.min(1.45, +(state.fontScale + 0.1).toFixed(2));
+        document.documentElement.style.setProperty("--q-scale", String(state.fontScale));
+      });
+
+      document.getElementById("btnShuffleNow").addEventListener("click", () => {
+        if (state.questions.length <= 1) return;
+        state.questions = shuffleArray(state.questions);
+        goToQuestion(0);
+        showToast("🔀 已重新打亂題目順序");
+      });
+
+      document.getElementById("btnFullscreen").addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (err) {
+          showToast("目前視窗不支援全螢幕切換");
+        }
+      });
+
+      // 鍵盤與簡報筆快捷鍵
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (!document.getElementById("bankModal").classList.contains("hidden")) return;
+        if (!document.getElementById("jumpModal").classList.contains("hidden")) return;
+        if (state.questions.length === 0) return;
+
+        if (e.key === "ArrowRight" || e.key === "PageDown") {
+          e.preventDefault();
+          goToQuestion(state.currentIndex + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goToQuestion(state.currentIndex - 1);
+        } else if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          state.isRevealed = !state.isRevealed;
+          renderAll();
+        }
+      });
+    }
+
+    window.onload = async function () {
+      const params = new URLSearchParams(window.location.search);
+      const urlApi = (params.get("api") || "").trim();
+      const savedApi = loadSavedApiUrl();
+
+      if (urlApi && urlApi.startsWith("http")) {
+        saveApiUrl(urlApi);
+      } else {
+        state.apiUrl = savedApi;
+      }
+
+      bindEvents();
+
+      const initIds = (params.get("ids") || "").trim();
+      const initUnit = (params.get("unit") || params.get("code") || "").trim();
+
+      if (state.apiUrl && initIds) {
+        await fetchQuestions({ ids: initIds }, "指定題號");
+      } else if (state.apiUrl && initUnit) {
+        await fetchQuestions({ unit: initUnit }, initUnit);
+      } else {
+        renderAll();
+        document.getElementById("inputApiUrl").value = state.apiUrl;
+        openModal("bankModal");
+      }
+    };
+  </script>
+</body>
+</html>
