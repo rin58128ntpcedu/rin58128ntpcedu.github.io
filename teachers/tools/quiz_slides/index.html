@@ -621,10 +621,43 @@
       <!-- 方式 1：依測驗代碼或單元代碼抓題 -->
       <div class="field-block">
         <label class="field-label" for="inputQuizCode">方式 1：輸入「測驗代碼」或「單元代碼」</label>
-        <p class="field-hint">例如：3003、6401，或你在「測驗設定」自訂的代碼。</p>
+        <p class="field-hint">例如：3003、6401，或一次複習多單元（用逗號隔開：3003, 3004）。</p>
         <div class="input-row">
-          <input id="inputQuizCode" type="text" class="text-input" placeholder="例如：3003" />
+          <input id="inputQuizCode" type="text" class="text-input" placeholder="例如：3003 或 3003, 3004" />
           <button id="btnLoadByCode" type="button" class="ui-btn btn-sage btn-square">載入題目</button>
+        </div>
+
+        <!-- 彈性抽題條件（題數 / 難度 / 出題順序） -->
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:10px;">
+          <div>
+            <label for="selectQuestionCount" style="display:block; font-size:0.78rem; font-weight:900; color:#616975; margin-bottom:4px;">抽題題數</label>
+            <select id="selectQuestionCount" class="text-input" style="padding:8px 10px; font-size:0.9rem; cursor:pointer;">
+              <option value="all" selected>全部題目</option>
+              <option value="20">20 題</option>
+              <option value="30">30 題</option>
+              <option value="50">50 題</option>
+              <option value="10">10 題</option>
+              <option value="">依測驗設定</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="selectDifficulty" style="display:block; font-size:0.78rem; font-weight:900; color:#616975; margin-bottom:4px;">難度篩選</label>
+            <select id="selectDifficulty" class="text-input" style="padding:8px 10px; font-size:0.9rem; cursor:pointer;">
+              <option value="" selected>全部難度</option>
+              <option value="易">只看「易」</option>
+              <option value="中">只看「中」</option>
+              <option value="高">只看「高」</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="selectOrder" style="display:block; font-size:0.78rem; font-weight:900; color:#616975; margin-bottom:4px;">出題順序</label>
+            <select id="selectOrder" class="text-input" style="padding:8px 10px; font-size:0.9rem; cursor:pointer;">
+              <option value="random" selected>隨機打亂</option>
+              <option value="seq">照題號順序</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -959,8 +992,36 @@
           showToast("請輸入測驗代碼或單元代碼喔！");
           return;
         }
+        const paramsObj = { unit: code };
+        const countVal = document.getElementById("selectQuestionCount").value.trim();
+        const diffVal = document.getElementById("selectDifficulty").value.trim();
+        const orderVal = document.getElementById("selectOrder").value.trim();
+        if (countVal) paramsObj.count = countVal;
+        if (diffVal) paramsObj.difficulty = diffVal;
+        if (orderVal) paramsObj.order = orderVal;
+
         closeModal("bankModal");
-        await fetchQuestions({ unit: code }, code);
+        await fetchQuestions(paramsObj, diffVal ? `${code}（${diffVal}）` : code);
+      }
+
+      document.getElementById("btnLoadByCode").addEventListener("click", triggerCodeLoad);
+      document.getElementById("inputQuizCode").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); triggerCodeLoad(); }
+      });
+
+      // 依題號載入
+      async function triggerIdsLoad() {
+        saveApiUrl(document.getElementById("inputApiUrl").value);
+        const ids = document.getElementById("inputIdsFilter").value.trim();
+        if (!ids) {
+          showToast("請輸入題號喔！");
+          return;
+        }
+        const orderVal = document.getElementById("selectOrder").value.trim();
+        const paramsObj = { ids };
+        if (orderVal) paramsObj.order = orderVal;
+        closeModal("bankModal");
+        await fetchQuestions(paramsObj, "指定題號");
       }
 
       document.getElementById("btnLoadByCode").addEventListener("click", triggerCodeLoad);
@@ -1080,11 +1141,24 @@
 
       const initIds = (params.get("ids") || "").trim();
       const initUnit = (params.get("unit") || params.get("code") || "").trim();
+      const urlCount = params.get("count");
+      const urlDiff = params.get("difficulty");
+      const urlOrder = params.get("order");
+      if (urlCount !== null) document.getElementById("selectQuestionCount").value = urlCount;
+      if (urlDiff !== null) document.getElementById("selectDifficulty").value = urlDiff;
+      if (urlOrder !== null) document.getElementById("selectOrder").value = urlOrder;
 
       if (state.apiUrl && initIds) {
-        await fetchQuestions({ ids: initIds }, "指定題號");
+        await fetchQuestions({ ids: initIds, ...(urlOrder ? { order: urlOrder } : {}) }, "指定題號");
       } else if (state.apiUrl && initUnit) {
-        await fetchQuestions({ unit: initUnit }, initUnit);
+        const initParams = { unit: initUnit };
+        const cVal = document.getElementById("selectQuestionCount").value.trim();
+        const dVal = document.getElementById("selectDifficulty").value.trim();
+        const oVal = document.getElementById("selectOrder").value.trim();
+        if (cVal) initParams.count = cVal;
+        if (dVal) initParams.difficulty = dVal;
+        if (oVal) initParams.order = oVal;
+        await fetchQuestions(initParams, initUnit);
       } else {
         renderAll();
         document.getElementById("inputApiUrl").value = state.apiUrl;
